@@ -1,0 +1,145 @@
+name: tvOS playback crash repro
+
+# Diagnostic PERSO (fork uniquement) : lance VLC tvOS dans un simulateur
+# Apple TV, lit une vidéo HTTP via vlc://, et récupère le rapport de crash
+# symbolisé s'il y en a un. Ne signe rien, n'envoie rien à TestFlight.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/tvos-crash-repro]
+    paths-ignore: ["**.md"]
+
+jobs:
+  repro:
+    name: tvOS sim (${{ matrix.configuration }})
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    env:
+      CONFIG: ${{ matrix.configuration }}
+      VIDEO_URL: https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null \
+                    | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          [ -n "$XCODE" ] || XCODE=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          key: spm-${{ hashFiles('VLC.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Install CocoaPods dependencies
+        run: |
+          command -v pod >/dev/null || brew install cocoapods
+          pod install --repo-update
+
+      - name: Pick an Apple TV simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          tv = [(rt, dev) for rt, devs in d.items() if "tvOS" in rt for dev in devs]
+          tv.sort(key=lambda x: x[0])
+          print(tv[-1][1]["udid"] if tv else "")')
+          if [ -z "$UDID" ]; then
+            RT=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="tvOS" and x["isAvailable"]]; print(r[-1]["identifier"] if r else "")')
+            UDID=$(xcrun simctl create "Apple TV repro" com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K "$RT")
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: Build VLC-tvOS for the simulator
+        run: |
+          xcodebuild build \
+            -workspace VLC.xcworkspace \
+            -scheme VLC-tvOS \
+            -configuration "$CONFIG" \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/dd \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -onlyUsePackageVersionsFromResolvedFile \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -n 30
+
+      - name: Play a video and watch for a crash
+        id: play
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          APP=$(find build/dd/Build/Products/$CONFIG-appletvsimulator -maxdepth 1 -name '*.app' | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "App: $APP ($BID)"
+          mkdir -p out
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          before=$(ls ~/Library/Logs/DiagnosticReports 2>/dev/null | wc -l)
+          xcrun simctl launch "$UDID" "$BID"
+          sleep 20
+          xcrun simctl io "$UDID" screenshot out/1-launched.png || true
+          xcrun simctl openurl "$UDID" "vlc://$VIDEO_URL"
+          for i in $(seq 1 12); do
+            sleep 5
+            if ! xcrun simctl spawn "$UDID" launchctl list | grep -q "$BID"; then
+              echo "::error::VLC ne tourne plus ~$((i*5))s après le lancement de la lecture"
+              echo "crashed=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+          xcrun simctl io "$UDID" screenshot out/2-after-play.png || true
+          xcrun simctl spawn "$UDID" log show --last 5m --style compact \
+            --predicate 'process CONTAINS "VLC"' > out/vlc-log.txt 2>&1 || true
+          tail -n 60 out/vlc-log.txt
+          cp ~/Library/Logs/DiagnosticReports/*VLC* out/ 2>/dev/null || true
+          ls -la out
+
+      - name: Summarize crash report
+        if: always()
+        run: |
+          shopt -s nullglob
+          for f in out/*.ips; do
+            echo "===== $f"
+            python3 - "$f" <<'PY'
+          import json, sys
+          raw = open(sys.argv[1]).read()
+          header, _, body = raw.partition("\n")
+          r = json.loads(body)
+          ex = r.get("exception", {})
+          print("exception:", ex.get("type"), ex.get("signal"), ex.get("codes"))
+          if r.get("asi"): print("asi:", json.dumps(r["asi"])[:1500])
+          if r.get("lastExceptionBacktrace"):
+              print("--- lastExceptionBacktrace")
+              imgs = r.get("usedImages", [])
+              for fr in r["lastExceptionBacktrace"][:40]:
+                  img = imgs[fr.get("imageIndex", 0)].get("name", "?") if imgs else "?"
+                  print(f'  {img:30} {fr.get("symbol", "?")} +{fr.get("symbolLocation", "")}  {fr.get("sourceFile", "")}:{fr.get("sourceLine", "")}')
+          imgs = r.get("usedImages", [])
+          ft = r.get("faultingThread", 0)
+          th = r.get("threads", [])[ft] if r.get("threads") else {}
+          print(f"--- faulting thread {ft}:", th.get("name", ""), th.get("queue", ""))
+          for fr in th.get("frames", [])[:50]:
+              img = imgs[fr.get("imageIndex", 0)].get("name", "?") if imgs else "?"
+              print(f'  {img:30} {fr.get("symbol", "?")} +{fr.get("symbolLocation", "")}  {fr.get("sourceFile", "")}:{fr.get("sourceLine", "")}')
+          PY
+          done
+          [ -n "$(ls out/*.ips 2>/dev/null)" ] || echo "Aucun rapport de crash VLC trouvé."
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvos-repro-${{ matrix.configuration }}
+          path: out
+          if-no-files-found: ignore
+          retention-days: 5
