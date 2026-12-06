@@ -100,6 +100,11 @@
     cancelRecognizer.enabled = self.editing;
     self.cancelRecognizer = cancelRecognizer;
     [self.view addGestureRecognizer:cancelRecognizer];
+
+    UITapGestureRecognizer *playPauseRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(reloadData)];
+    playPauseRecognizer.allowedPressTypes = @[@(UIPressTypePlayPause)];
+    self.playPausePressRecognizer = playPauseRecognizer;
+    [self.view addGestureRecognizer:playPauseRecognizer];
 }
 
 - (void)viewDidAppear:(BOOL)animated
