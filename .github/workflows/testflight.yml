@@ -1,0 +1,280 @@
+name: TestFlight
+
+# Build de test PERSO de VLC (iOS + tvOS) vers TestFlight. La branche
+# `testflight` ne part jamais chez VideoLAN : c'est la branche de travail
+# plus ce seul commit de CI.
+#
+# Pipeline calqué sur Emoji Island / AuroraNap :
+# - signature MANUELLE avec certificat + profils installés depuis les secrets ;
+#   aucun -allowProvisioningUpdates, donc Xcode ne crée ni ne révoque JAMAIS
+#   de certificat.
+# - sans secrets Apple (ou sans profils pour une plateforme) : simple build
+#   de validation non signé.
+#
+# Adaptations faites UNIQUEMENT sur le runner, jamais commitées :
+# - identifiants com.cabbry.* via BUNDLE_IDENTIFIER_PREFIX ;
+# - entitlements réservés à VideoLAN ou soumis à accord d'Apple retirés
+#   (CarPlay, multicast, Siri, iCloud, Apple Pay, user-management) ;
+# - nom affiché « VLC β » pour ne pas confondre avec le VLC de l'App Store.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [testflight]
+    paths-ignore: ["**.md"]
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  build-and-upload:
+    name: ${{ matrix.platform }} → TestFlight
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            scheme: VLC-iOS-no-watch
+            info_plist: Resources/iOS/Info.plist
+            entitlements: Resources/iOS/VLC.entitlements
+            strip: >-
+              com.apple.developer.carplay-audio
+              com.apple.developer.icloud-container-identifiers
+              com.apple.developer.icloud-services
+              com.apple.developer.in-app-payments
+              com.apple.developer.networking.multicast
+              com.apple.developer.siri
+              com.apple.developer.ubiquity-container-identifiers
+              com.apple.developer.ubiquity-kvstore-identifier
+          - platform: tvOS
+            scheme: VLC-tvOS
+            info_plist: Resources/tvOS/Info.plist
+            entitlements: Resources/tvOS/VLC.entitlements
+            strip: >-
+              com.apple.developer.icloud-container-identifiers
+              com.apple.developer.ubiquity-kvstore-identifier
+              com.apple.developer.user-management
+    env:
+      BUNDLE_PREFIX: com.cabbry
+      DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      PLATFORM: ${{ matrix.platform }}
+      SCHEME: ${{ matrix.scheme }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode (dernier STABLE — Apple rejette les binaires RC/beta)
+        run: |
+          pick() { ls -d /Applications/Xcode*.app 2>/dev/null \
+                     | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1; }
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null \
+                    | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then XCODE=$(pick); fi
+          if [ -z "$XCODE" ]; then XCODE=/Applications/Xcode.app; fi
+          echo "Xcode disponibles :"; ls -d /Applications/Xcode*.app
+          echo "Xcode sélectionné : $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Detect Apple secrets
+        id: secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          PROFILE_IOS_APP_B64: ${{ secrets.PROFILE_IOS_APP_B64 }}
+          PROFILE_TVOS_APP_B64: ${{ secrets.PROFILE_TVOS_APP_B64 }}
+        run: |
+          case "$PLATFORM" in
+            iOS)  APP_PROFILE="$PROFILE_IOS_APP_B64" ;;
+            tvOS) APP_PROFILE="$PROFILE_TVOS_APP_B64" ;;
+          esac
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$APP_PROFILE" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "Secrets Apple présents pour $PLATFORM : archive + upload TestFlight."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets Apple absents pour $PLATFORM — build de validation sans signature uniquement."
+          fi
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          key: spm-${{ hashFiles('VLC.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Install CocoaPods dependencies
+        run: |
+          command -v pod >/dev/null || brew install cocoapods
+          pod install --repo-update
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -workspace VLC.xcworkspace \
+            -scheme "$SCHEME" \
+            -clonedSourcePackagesDirPath SourcePackages
+
+      - name: Build only (no signing — compile check)
+        if: steps.secrets.outputs.present == 'false'
+        run: |
+          xcodebuild build \
+            -workspace VLC.xcworkspace \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination "generic/platform=$PLATFORM" \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -onlyUsePackageVersionsFromResolvedFile \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Install App Store Connect API key
+        if: steps.secrets.outputs.present == 'true'
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p ~/private_keys
+          echo "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Install distribution certificate & profiles (manual signing)
+        if: steps.secrets.outputs.present == 'true'
+        env:
+          DIST_P12_B64: ${{ secrets.DIST_P12_B64 }}
+          DIST_P12_PASSWORD: ${{ secrets.DIST_P12_PASSWORD }}
+          PROFILE_IOS_APP_B64: ${{ secrets.PROFILE_IOS_APP_B64 }}
+          PROFILE_IOS_WIDGET_B64: ${{ secrets.PROFILE_IOS_WIDGET_B64 }}
+          PROFILE_IOS_SHARE_B64: ${{ secrets.PROFILE_IOS_SHARE_B64 }}
+          PROFILE_TVOS_APP_B64: ${{ secrets.PROFILE_TVOS_APP_B64 }}
+          PROFILE_TVOS_TOPSHELF_B64: ${{ secrets.PROFILE_TVOS_TOPSHELF_B64 }}
+        run: |
+          # Keychain temporaire dédié au job
+          KEYCHAIN=$RUNNER_TEMP/ci.keychain-db
+          security create-keychain -p ci-password "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p ci-password "$KEYCHAIN"
+          echo "$DIST_P12_B64" | base64 --decode > $RUNNER_TEMP/dist.p12
+          security import $RUNNER_TEMP/dist.p12 -k "$KEYCHAIN" -P "$DIST_P12_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci-password "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+
+          # Profils : installés par UUID, avec une carte « bundle ID → nom du
+          # profil » pour le patch du projet et l'ExportOptions.plist.
+          mkdir -p ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          : > "$RUNNER_TEMP/profiles.map"
+          install_profile() {
+            # $1 = profil en base64, $2 = étiquette, $3 = bundle ID attendu
+            if [ -z "$1" ]; then
+              echo "::error::Secret manquant pour le profil $2 ($3)"; exit 1
+            fi
+            f="$RUNNER_TEMP/$2.mobileprovision"
+            echo "$1" | base64 --decode > "$f"
+            security cms -D -i "$f" > "$RUNNER_TEMP/$2.plist"
+            UUID=$(plutil -extract UUID raw "$RUNNER_TEMP/$2.plist")
+            NAME=$(plutil -extract Name raw "$RUNNER_TEMP/$2.plist")
+            APPID=$(plutil -extract Entitlements.application-identifier raw "$RUNNER_TEMP/$2.plist")
+            BUNDLE="${APPID#*.}"
+            if [ "$BUNDLE" != "$3" ]; then
+              echo "::error::Le profil $2 « $NAME » est pour $BUNDLE, attendu $3"; exit 1
+            fi
+            if ! plutil -extract Platform json -o - "$RUNNER_TEMP/$2.plist" | grep -q "\"$PLATFORM\""; then
+              echo "::error::Le profil $2 « $NAME » n'est pas un profil $PLATFORM"; exit 1
+            fi
+            cp "$f" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/$UUID.mobileprovision
+            cp "$f" ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
+            printf '%s\t%s\n' "$BUNDLE" "$NAME" >> "$RUNNER_TEMP/profiles.map"
+            echo "Profil « $NAME » installé pour $BUNDLE ($UUID)"
+          }
+          case "$PLATFORM" in
+            iOS)
+              install_profile "$PROFILE_IOS_APP_B64"    ios-app    "$BUNDLE_PREFIX.vlc-ios"
+              install_profile "$PROFILE_IOS_WIDGET_B64" ios-widget "$BUNDLE_PREFIX.vlc-ios.MediaLibraryWidget"
+              install_profile "$PROFILE_IOS_SHARE_B64"  ios-share  "$BUNDLE_PREFIX.vlc-ios.shareextension"
+              ;;
+            tvOS)
+              install_profile "$PROFILE_TVOS_APP_B64"      tvos-app      "$BUNDLE_PREFIX.vlc-ios"
+              install_profile "$PROFILE_TVOS_TOPSHELF_B64" tvos-topshelf "$BUNDLE_PREFIX.vlc-ios.TopShelf"
+              ;;
+          esac
+
+      - name: Adapt project for personal signing (runner only, never committed)
+        if: steps.secrets.outputs.present == 'true'
+        env:
+          STRIP: ${{ matrix.strip }}
+          ENTITLEMENTS: ${{ matrix.entitlements }}
+          INFO_PLIST: ${{ matrix.info_plist }}
+        run: |
+          for key in $STRIP; do
+            if /usr/libexec/PlistBuddy -c "Delete :$key" "$ENTITLEMENTS" 2>/dev/null; then
+              echo "Entitlement retiré : $key"
+            else
+              echo "Entitlement déjà absent : $key"
+            fi
+          done
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName "VLC β"' "$INFO_PLIST"
+          perl .github/testflight/patch-signing.pl VLC.xcodeproj/project.pbxproj \
+            "$BUNDLE_PREFIX" "$DEVELOPMENT_TEAM" "$RUNNER_TEMP/profiles.map"
+
+      - name: Archive (manual signing — pas de création de certificat)
+        if: steps.secrets.outputs.present == 'true'
+        run: |
+          xcodebuild archive \
+            -workspace VLC.xcworkspace \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination "generic/platform=$PLATFORM" \
+            -archivePath "build/VLC-$PLATFORM.xcarchive" \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -onlyUsePackageVersionsFromResolvedFile \
+            BUNDLE_IDENTIFIER_PREFIX="$BUNDLE_PREFIX" \
+            DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}
+
+      - name: Export & upload to App Store Connect
+        if: steps.secrets.outputs.present == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          esc() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+          {
+            cat <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>teamID</key><string>${DEVELOPMENT_TEAM}</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>provisioningProfiles</key>
+            <dict>
+          EOF
+            while IFS=$'\t' read -r id name; do
+              printf '    <key>%s</key><string>%s</string>\n' "$id" "$(esc "$name")"
+            done < "$RUNNER_TEMP/profiles.map"
+            printf '  </dict>\n</dict>\n</plist>\n'
+          } > build/ExportOptions.plist
+          plutil -lint build/ExportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath "build/VLC-$PLATFORM.xcarchive" \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Upload export logs (debug)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-logs-${{ matrix.platform }}
+          path: |
+            build/ExportOptions.plist
+            build/export
+          if-no-files-found: ignore
+          retention-days: 3
