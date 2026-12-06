@@ -89,6 +89,18 @@ jobs:
           sleep 20
           xcrun simctl io "$UDID" screenshot out/1-launched.png || true
           xcrun simctl openurl "$UDID" "vlc://$VIDEO_URL"
+          sleep 4
+          xcrun simctl io "$UDID" screenshot out/1b-url-prompt.png || true
+          # Confirms the tvOS "Open in VLC?" prompt: Return = remote Select
+          open -a Simulator || true
+          sleep 3
+          if osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36'; then
+            echo "URL prompt confirmed (Return sent)"
+          else
+            echo "::warning::osascript could not send Return to the simulator"
+          fi
+          sleep 8
+          xcrun simctl io "$UDID" screenshot out/1c-after-confirm.png || true
           for i in $(seq 1 12); do
             sleep 5
             if ! xcrun simctl spawn "$UDID" launchctl list | grep -q "$BID"; then
