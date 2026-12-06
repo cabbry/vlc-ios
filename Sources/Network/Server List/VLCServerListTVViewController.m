@@ -126,6 +126,10 @@
     self.discoveryController = [[VLCLocalServerDiscoveryController alloc] initWithServiceBrowserClasses:classes];
     self.discoveryController.delegate = self;
     [self discoveryFoundSomethingNew];
+
+    UITapGestureRecognizer *playPauseRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handlePlayPausePress)];
+    playPauseRecognizer.allowedPressTypes = @[@(UIPressTypePlayPause)];
+    [self.view addGestureRecognizer:playPauseRecognizer];
 }
 
 - (NSString *)title {
@@ -142,6 +146,13 @@
 {
     [super viewWillDisappear:animated];
     [self.discoveryController stopDiscovery];
+}
+
+- (void)handlePlayPausePress
+{
+    if ([self.discoveryController refreshDiscoveredData]) {
+        [self discoveryFoundSomethingNew];
+    }
 }
 
 #pragma mark - Collection view data source
