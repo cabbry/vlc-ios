@@ -122,11 +122,12 @@
 #pragma mark - Trigger Favorite Mode
 - (void)startFavMode
 {
-    id<VLCNetworkServerBrowserItem> item = self.serverBrowser.items[_currentlyFocusedIndexPath.row];
-
-    if (!item) {
-        return; // Ensure the item exists
+    NSIndexPath *indexPath = self.currentlyFocusedIndexPath;
+    if (!indexPath || indexPath.row >= self.items.count) {
+        return;
     }
+
+    id<VLCNetworkServerBrowserItem> item = self.items[indexPath.row];
 
     VLCFavorite *favorite = [[VLCFavorite alloc] init];
     favorite.url = item.URL;
@@ -205,6 +206,11 @@
         [self->_activityIndicator stopAnimating];
         self.nothingFoundLabel.hidden = NO;
     }
+}
+
+- (void)networkServerBrowserEndParsing:(id<VLCNetworkServerBrowser>)networkBrowser
+{
+    [self networkServerBrowserDidUpdate:networkBrowser];
 }
 
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error {
