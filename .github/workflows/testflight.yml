@@ -236,7 +236,7 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             BUNDLE_IDENTIFIER_PREFIX="$BUNDLE_PREFIX" \
             DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }}
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}.${{ github.run_attempt }}
 
       - name: Export & upload to App Store Connect
         if: steps.secrets.outputs.present == 'true'
