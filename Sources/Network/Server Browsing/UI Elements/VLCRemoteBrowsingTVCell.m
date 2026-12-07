@@ -30,6 +30,8 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     self.mediaNewLabel.hidden = YES;
     self.checkBoxImageView.hidden = YES;
     _thumbnailImageView.contentMode = UIViewContentModeScaleAspectFit;
+    _thumbnailImageView.tintColor = PresentationTheme.current.colors.orangeUI;
+    _thumbnailImageView.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:200.];
     _favorite.hidden = YES;
     self.selectedPreviously = NO;
     [self prepareForReuse];
