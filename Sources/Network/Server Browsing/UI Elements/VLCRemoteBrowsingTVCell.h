@@ -28,4 +28,6 @@ extern NSString *const VLCRemoteBrowsingTVCellIdentifier;
 
 @property (nonatomic) BOOL selectedPreviously;
 
++ (UIImage *)thumbnailImageForSymbol:(NSString *)symbol;
+
 @end
