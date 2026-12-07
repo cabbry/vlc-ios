@@ -31,6 +31,8 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     self.mediaNewLabel.hidden = YES;
     self.checkBoxImageView.hidden = YES;
     _thumbnailImageView.contentMode = UIViewContentModeScaleAspectFit;
+    _progressView.progressTintColor = [UIColor systemOrangeColor];
+    _progressView.trackTintColor = [UIColor colorWithWhite:1. alpha:.3];
     _favorite.hidden = YES;
     self.selectedPreviously = NO;
     [self prepareForReuse];
