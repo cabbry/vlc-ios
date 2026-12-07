@@ -1243,9 +1243,7 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
 #pragma clang diagnostic pop
 
                 if (![self _applyStartPositionIfNeeded]) {
-#if !TARGET_OS_TV
                     [self _recoverLastPlaybackState];
-#endif
                 }
                 [self restoreDelaysForMedia:[VLCMLMedia mediaForPlayingMedia:self->_mediaPlayer.media]];
                 [self setNeedsMetadataUpdate];
