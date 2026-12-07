@@ -44,6 +44,7 @@
     other.port = self.port;
     other.protocolIdentifier = self.protocolIdentifier;
     other.additionalFields = [[NSMutableArray alloc] initWithArray:self.additionalFields copyItems:YES];
+    other.privateKeyName = self.privateKeyName;
     return other;
 }
 
