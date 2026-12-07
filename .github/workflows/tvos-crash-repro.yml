@@ -7,6 +7,10 @@ name: tvOS playback crash repro
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner label (macos-26 = arm64, macos-15-intel when arm64 capacity is short)"
+        default: macos-15-intel
   push:
     branches: [ci/tvos-crash-repro]
     paths-ignore: ["**.md"]
@@ -14,12 +18,12 @@ on:
 jobs:
   repro:
     name: tvOS sim (${{ matrix.configuration }})
-    runs-on: macos-26
-    timeout-minutes: 90
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        configuration: [Debug, Release]
+        configuration: [Release]
     env:
       CONFIG: ${{ matrix.configuration }}
       VIDEO_URL: https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4
