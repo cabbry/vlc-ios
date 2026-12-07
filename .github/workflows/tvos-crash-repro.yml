@@ -1,8 +1,9 @@
 name: tvOS playback crash repro
 
 # Diagnostic PERSO (fork uniquement) : lance VLC tvOS dans un simulateur
-# Apple TV, lit une vidéo HTTP via vlc://, et récupère le rapport de crash
-# symbolisé s'il y en a un. Ne signe rien, n'envoie rien à TestFlight.
+# Apple TV, lit une vidéo HTTP au lancement (crochet injecté au build, jamais
+# commité dans les sources), et récupère le rapport de crash symbolisé s'il y
+# en a un. Ne signe rien, n'envoie rien à TestFlight.
 
 on:
   workflow_dispatch:
@@ -60,6 +61,33 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           xcrun simctl list devices | grep "$UDID"
 
+      - name: Inject a CI-only autoplay hook
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("Sources/App/tvOS/AppleTVAppDelegate.m")
+          s = p.read_text()
+          anchor = "    [self.window makeKeyAndVisible];\n"
+          imp = '#import "AppleTVAppDelegate.h"\n'
+          hook = '''
+              NSString *ciAutoplayURL = NSProcessInfo.processInfo.environment[@"VLC_CI_AUTOPLAY_URL"];
+              if (ciAutoplayURL.length > 0) {
+                  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                      NSLog(@"VLC-CI: autoplay %@", ciAutoplayURL);
+                      VLCMedia *ciMedia = [VLCMedia mediaWithURL:[NSURL URLWithString:ciAutoplayURL]];
+                      VLCMediaList *ciList = [[VLCMediaList alloc] initWithArray:@[ciMedia]];
+                      [[VLCPlaybackService sharedInstance] playMediaList:ciList firstIndex:0 subtitlesFilePath:nil];
+                  });
+              }
+          '''
+          assert anchor in s and imp in s, "anchor not found"
+          s = s.replace(anchor, anchor + hook + "\n", 1)
+          s = s.replace(imp, imp + '#import "VLCPlaybackService.h"\n', 1)
+          p.write_text(s)
+          PY
+          git diff --stat
+          git diff Sources/App/tvOS/AppleTVAppDelegate.m
+
       - name: Build VLC-tvOS for the simulator
         run: |
           xcodebuild build \
@@ -84,35 +112,28 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
-          before=$(ls ~/Library/Logs/DiagnosticReports 2>/dev/null | wc -l)
-          xcrun simctl launch "$UDID" "$BID"
-          sleep 20
+          # The hook starts playback ~8 s after launch, through VLCPlaybackService
+          SIMCTL_CHILD_VLC_CI_AUTOPLAY_URL="$VIDEO_URL" \
+            xcrun simctl launch --terminate-running-process \
+              --stdout="$PWD/out/stdout.txt" --stderr="$PWD/out/stderr.txt" \
+              "$UDID" "$BID"
+          sleep 5
           xcrun simctl io "$UDID" screenshot out/1-launched.png || true
-          xcrun simctl openurl "$UDID" "vlc://$VIDEO_URL"
-          sleep 4
-          xcrun simctl io "$UDID" screenshot out/1b-url-prompt.png || true
-          # Confirms the tvOS "Open in VLC?" prompt: Return = remote Select
-          open -a Simulator || true
-          sleep 3
-          if osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36'; then
-            echo "URL prompt confirmed (Return sent)"
-          else
-            echo "::warning::osascript could not send Return to the simulator"
-          fi
-          sleep 8
-          xcrun simctl io "$UDID" screenshot out/1c-after-confirm.png || true
-          for i in $(seq 1 12); do
+          for i in $(seq 1 18); do
             sleep 5
+            [ "$i" = 3 ] && { xcrun simctl io "$UDID" screenshot out/2-playing.png || true; }
             if ! xcrun simctl spawn "$UDID" launchctl list | grep -q "$BID"; then
-              echo "::error::VLC ne tourne plus ~$((i*5))s après le lancement de la lecture"
+              echo "::error::VLC ne tourne plus ~$((i*5 + 5))s après le lancement (lecture à ~8s)"
               echo "crashed=true" >> "$GITHUB_OUTPUT"
               break
             fi
           done
-          xcrun simctl io "$UDID" screenshot out/2-after-play.png || true
+          xcrun simctl io "$UDID" screenshot out/3-end.png || true
           xcrun simctl spawn "$UDID" log show --last 5m --style compact \
             --predicate 'process CONTAINS "VLC"' > out/vlc-log.txt 2>&1 || true
-          tail -n 60 out/vlc-log.txt
+          echo "----- stderr (tail)"; tail -n 80 out/stderr.txt 2>/dev/null || true
+          echo "----- system log (tail)"; tail -n 40 out/vlc-log.txt
+          sleep 10
           cp ~/Library/Logs/DiagnosticReports/*VLC* out/ 2>/dev/null || true
           ls -la out
 
