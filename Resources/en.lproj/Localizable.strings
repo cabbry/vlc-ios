@@ -395,6 +395,10 @@
 "BONJOUR_FILE_SERVERS" = "BONJOUR File Server";
 "DSM_WORKGROUP" = "Workgroup";
 
+"SFTP_PRIVATE_KEY" = "SSH private key";
+"SFTP_PRIVATE_KEY_REPLACE" = "Replace key";
+"SFTP_PRIVATE_KEY_REMOVE" = "Remove key";
+"SFTP_PRIVATE_KEY_IMPORT_FAILED" = "The key could not be imported";
 "SFTP_PRIVATE_KEY_UNREADABLE" = "The selected file could not be read.";
 "SFTP_PRIVATE_KEY_NOT_A_KEY" = "The selected file is not an SSH private key.";
 "SFTP_PRIVATE_KEY_ENCRYPTED" = "Keys protected by a passphrase are not supported. Import a key without a passphrase.";
