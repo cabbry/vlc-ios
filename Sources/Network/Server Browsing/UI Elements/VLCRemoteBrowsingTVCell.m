@@ -17,6 +17,7 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 
 @interface VLCRemoteBrowsingTVCell ()
 @property (nonatomic) IBOutlet NSLayoutConstraint *aspectRationConstraint;
+@property (nonatomic) UIImage *symbolImage;
 
 @end
 
@@ -30,7 +31,6 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     self.mediaNewLabel.hidden = YES;
     self.checkBoxImageView.hidden = YES;
     _thumbnailImageView.contentMode = UIViewContentModeScaleAspectFit;
-    _thumbnailImageView.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:200.];
     _favorite.hidden = YES;
     self.selectedPreviously = NO;
     [self prepareForReuse];
@@ -40,6 +40,7 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 {
     [super prepareForReuse];
     [self.thumbnailImageView cancelLoading];
+    self.symbolImage = nil;
     self.title = nil;
     self.subtitle = nil;
     self.selectedPreviously = NO;
@@ -54,17 +55,35 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 {
     _thumbnailURL = thumbnailURL;
     if (_thumbnailURL) {
+        self.symbolImage = nil;
         [self.thumbnailImageView setImageWithURL:thumbnailURL];
     }
 }
 
 - (void)setThumbnailImage:(UIImage *)thumbnailImage
 {
-    if (thumbnailImage.isSymbolImage) {
-        thumbnailImage = [thumbnailImage imageWithTintColor:PresentationTheme.current.colors.cellTextColor
-                                              renderingMode:UIImageRenderingModeAlwaysOriginal];
+    self.symbolImage = thumbnailImage.isSymbolImage ? thumbnailImage : nil;
+    [self.thumbnailImageView setImage:self.symbolImage ? [self coloredSymbolImage] : thumbnailImage];
+}
+
+- (UIImage *)coloredSymbolImage
+{
+    UIColor *color = [UIColor.labelColor resolvedColorWithTraitCollection:self.traitCollection];
+    UIImage *symbol = [[self.symbolImage imageByApplyingSymbolConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:200.]]
+                       imageWithTintColor:color renderingMode:UIImageRenderingModeAlwaysOriginal];
+    CGFloat margin = ceil(symbol.size.height * .1);
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(symbol.size.width + 2. * margin, symbol.size.height + 2. * margin)];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [symbol drawInRect:CGRectMake(margin, margin, symbol.size.width, symbol.size.height)];
+    }];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection
+{
+    [super traitCollectionDidChange:previousTraitCollection];
+    if (self.symbolImage && [self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previousTraitCollection]) {
+        [self.thumbnailImageView setImage:[self coloredSymbolImage]];
     }
-    [self.thumbnailImageView setImage:thumbnailImage];
 }
 
 -(UIImage *)thumbnailImage
