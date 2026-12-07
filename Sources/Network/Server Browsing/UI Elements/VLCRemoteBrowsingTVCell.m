@@ -63,32 +63,46 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 - (void)setThumbnailImage:(UIImage *)thumbnailImage
 {
     self.symbolImage = thumbnailImage.isSymbolImage ? thumbnailImage : nil;
-    [self.thumbnailImageView setImage:self.symbolImage ? [self coloredSymbolImage] : thumbnailImage];
+    [self.thumbnailImageView setImage:self.symbolImage ? [self renderedSymbolImage] : thumbnailImage];
 }
 
-- (UIImage *)coloredSymbolImage
+- (UIImage *)renderedSymbolImage
 {
+    static NSCache<UIImage *, UIImage *> *darkCache, *lightCache;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        darkCache = [[NSCache alloc] init];
+        lightCache = [[NSCache alloc] init];
+    });
+    NSCache<UIImage *, UIImage *> *cache = self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark ? darkCache : lightCache;
+    UIImage *rendered = [cache objectForKey:self.symbolImage];
+    if (rendered) {
+        return rendered;
+    }
+
+    UIImage *image = [self.symbolImage imageByApplyingSymbolConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:200.]];
+    CGFloat margin = ceil(image.size.height * .1);
     UIColor *color = [UIColor.labelColor resolvedColorWithTraitCollection:self.traitCollection];
-    UIImage *symbol = [[self.symbolImage imageByApplyingSymbolConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:200.]]
-                       imageWithTintColor:color renderingMode:UIImageRenderingModeAlwaysOriginal];
-    CGFloat margin = ceil(symbol.size.height * .1);
-    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(symbol.size.width + 2. * margin, symbol.size.height + 2. * margin)];
-    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-        [symbol drawInRect:CGRectMake(margin, margin, symbol.size.width, symbol.size.height)];
+    image = [image imageWithTintColor:color renderingMode:UIImageRenderingModeAlwaysOriginal];
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(image.size.width + 2. * margin, image.size.height + 2. * margin)];
+    rendered = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [image drawInRect:CGRectMake(margin, margin, image.size.width, image.size.height)];
     }];
+    [cache setObject:rendered forKey:self.symbolImage];
+    return rendered;
 }
 
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection
 {
     [super traitCollectionDidChange:previousTraitCollection];
     if (self.symbolImage && [self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previousTraitCollection]) {
-        [self.thumbnailImageView setImage:[self coloredSymbolImage]];
+        [self.thumbnailImageView setImage:[self renderedSymbolImage]];
     }
 }
 
 -(UIImage *)thumbnailImage
 {
-    return self.thumbnailImageView.image;
+    return self.symbolImage ?: self.thumbnailImageView.image;
 }
 
 - (void)setTitle:(NSString *)title
