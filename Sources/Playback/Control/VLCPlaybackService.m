@@ -2339,29 +2339,6 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
 {
     VLCMedia *media = _mediaPlayer.media;
     VLCMLMedia *libraryMedia = [VLCMLMedia mediaForPlayingMedia:media];
-#if TARGET_OS_TV
-    {
-        VLCMLMedia *ciLast = [[VLCAppCoordinator sharedInstance].mediaLibraryService lastPlayedMedia];
-        NSString *ciMessage = [NSString stringWithFormat:@"URL lue : %@\n\nTrouvée dans la médiathèque : %@\nposition : %.3f, durée : %lld ms\ndéjà vue : %@\n\nRéglage reprise : %@\nindex %lu / premier %d, répétition %ld\n\nDernière vue en médiathèque :\n%@\nposition : %.3f",
-                               media.url.absoluteString,
-                               libraryMedia ? @"oui" : @"NON",
-                               libraryMedia.progress, libraryMedia.duration,
-                               libraryMedia ? ([libraryMedia isWatched] ? @"oui" : @"non") : @"-",
-                               [[NSUserDefaults standardUserDefaults] objectForKey:kVLCSettingContinuePlayback],
-                               (unsigned long)[[_listPlayer mediaList] indexOfMedia:media], _itemInMediaListToBePlayedFirst, (long)self.repeatMode,
-                               ciLast.mainFile.mrl.absoluteString ?: @"(aucune)", ciLast.progress];
-        NSLog(@"VLC-DEBUG resume: %@", ciMessage);
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            UIViewController *ciVC = UIApplication.sharedApplication.keyWindow.rootViewController;
-            while (ciVC.presentedViewController) {
-                ciVC = ciVC.presentedViewController;
-            }
-            UIAlertController *ciAlert = [UIAlertController alertControllerWithTitle:@"Reprise (diagnostic)" message:ciMessage preferredStyle:UIAlertControllerStyleAlert];
-            [ciAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-            [ciVC presentViewController:ciAlert animated:YES completion:nil];
-        });
-    }
-#endif
     if (!libraryMedia) return;
 
     VLCMediaList *mediaList = [_listPlayer mediaList];
