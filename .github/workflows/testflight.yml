@@ -19,6 +19,10 @@ name: TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner label (macos-26 = arm64, macos-15-intel when arm64 capacity is short)"
+        default: macos-15-intel
   push:
     branches: [testflight]
     paths-ignore: ["**.md"]
@@ -30,8 +34,8 @@ concurrency:
 jobs:
   build-and-upload:
     name: ${{ matrix.platform }} → TestFlight
-    runs-on: macos-26
-    timeout-minutes: 120
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
