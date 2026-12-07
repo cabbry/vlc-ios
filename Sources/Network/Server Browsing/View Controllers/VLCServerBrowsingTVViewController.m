@@ -29,8 +29,6 @@
 @property (nonatomic) NSArray<id <VLCNetworkServerBrowserItem>> *items;
 @property (nonatomic) UITapGestureRecognizer *playPausePressRecognizer;
 @property (nonatomic) UITapGestureRecognizer *cancelRecognizer;
-@property (nonatomic) NSIndexPath *currentlyFocusedIndexPath;
-@property (nonatomic, assign) BOOL isAnyCellFocused;
 @end
 
 @implementation VLCServerBrowsingTVViewController
@@ -58,7 +56,6 @@
     self.nothingFoundLabel.text = NSLocalizedString(@"EMPTY_FOLDER", nil);
     [self.nothingFoundLabel sizeToFit];
     self.nothingFoundLabel.hidden = YES;
-    self.isAnyCellFocused = NO;
     UIView *nothingFoundView = self.nothingFoundView;
     [nothingFoundView sizeToFit];
     [nothingFoundView setTranslatesAutoresizingMaskIntoConstraints:NO];
@@ -90,7 +87,7 @@
     [_activityIndicator startAnimating];
     [self.view addSubview:_activityIndicator];
     
-    UILongPressGestureRecognizer *recognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(startFavMode)];
+    UILongPressGestureRecognizer *recognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(startFavMode:)];
     recognizer.allowedPressTypes = @[@(UIPressTypeSelect)];
     recognizer.minimumPressDuration = 1.0;
     [self.view addGestureRecognizer:recognizer];
@@ -120,14 +117,22 @@
 }
 
 #pragma mark - Trigger Favorite Mode
-- (void)startFavMode
+- (void)startFavMode:(UILongPressGestureRecognizer *)recognizer
 {
-    NSIndexPath *indexPath = self.currentlyFocusedIndexPath;
+    // a long press calls its action again when it changes and ends
+    if (recognizer.state != UIGestureRecognizerStateBegan) {
+        return;
+    }
+
+    NSIndexPath *indexPath = [self focusedIndexPath];
     if (!indexPath || indexPath.row >= self.items.count) {
         return;
     }
 
     id<VLCNetworkServerBrowserItem> item = self.items[indexPath.row];
+    if (!item.isContainer) {
+        return;
+    }
 
     VLCFavorite *favorite = [[VLCFavorite alloc] init];
     favorite.url = item.URL;
@@ -157,9 +162,17 @@
     UIAlertAction *cancelAction = [UIAlertAction actionWithTitle: cancelTitle style:UIAlertActionStyleDestructive handler:nil] ;
     [alertController addAction:alertAction];
     [alertController addAction:cancelAction];
-    if (self.isAnyCellFocused) {
-        [self presentViewController:alertController animated:YES completion:nil];
+    [self presentViewController:alertController animated:YES completion:nil];
+}
+
+- (NSIndexPath *)focusedIndexPath
+{
+    for (UICollectionViewCell *cell in self.collectionView.visibleCells) {
+        if (cell.focused) {
+            return [self.collectionView indexPathForCell:cell];
+        }
     }
+    return nil;
 }
 
 - (void)endFavMode
@@ -283,20 +296,6 @@
     // currently the case on the TV
     const BOOL singlePlayback = ![[NSUserDefaults standardUserDefaults] boolForKey:kVLCAutomaticallyPlayNextItem];
     [self didSelectItem:item index:row singlePlayback:singlePlayback];
-}
-
-- (void)collectionView:(UICollectionView *)collectionView didUpdateFocusInContext:(UICollectionViewFocusUpdateContext *)context withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
-    if (context.nextFocusedIndexPath) {
-        id<VLCNetworkServerBrowserItem> item = self.items[context.nextFocusedIndexPath.item];
-        self.currentlyFocusedIndexPath = context.nextFocusedIndexPath;
-        if(item.isContainer){
-            self.isAnyCellFocused = YES;
-        } else {
-            self.isAnyCellFocused = NO;
-        }
-    } else {
-        self.isAnyCellFocused = NO;
-    }
 }
 
 @end
