@@ -20,6 +20,8 @@
 
 #if TARGET_OS_TV
 #import "VLCFullscreenMovieTVViewController.h"
+#import "VLCAppCoordinator.h"
+#import "VLCMLMedia+isWatched.h"
 #else
 #import "VLCNetworkListCell.h"
 #endif
@@ -150,7 +152,20 @@
         thumbnailURL = item.thumbnailURL;
     }
     [cell setThumbnailURL:thumbnailURL];
+
+#if TARGET_OS_TV
+    [self configureProgressOfCell:cell withItem:item];
+#endif
 }
+
+#if TARGET_OS_TV
+- (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withItem:(id<VLCNetworkServerBrowserItem>)item
+{
+    VLCMLMedia *libraryMedia = item.isContainer ? nil : [[VLCAppCoordinator sharedInstance].mediaLibraryService fetchMediaWith:item.URL];
+    cell.mediaProgress = libraryMedia.progress;
+    cell.progressViewHidden = libraryMedia.progress <= 0. || [libraryMedia isWatched];
+}
+#endif
 
 #pragma mark - subtitles
 
