@@ -116,11 +116,25 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
-          # The hook starts playback ~8 s after launch, through VLCPlaybackService
-          SIMCTL_CHILD_VLC_CI_AUTOPLAY_URL="$VIDEO_URL" \
-            xcrun simctl launch --terminate-running-process \
+          # The hook starts playback ~8 s after launch, through VLCPlaybackService.
+          # The app waits for lldb, which prints every thread's backtrace if it crashes.
+          LAUNCH=$(SIMCTL_CHILD_VLC_CI_AUTOPLAY_URL="$VIDEO_URL" \
+            xcrun simctl launch --wait-for-debugger --terminate-running-process \
               --stdout="$PWD/out/stdout.txt" --stderr="$PWD/out/stderr.txt" \
-              "$UDID" "$BID"
+              "$UDID" "$BID")
+          echo "$LAUNCH"
+          PID=${LAUNCH##* }
+          lldb --batch \
+            -o "process attach --pid $PID" \
+            -o "process handle SIGPIPE SIGUSR1 SIGUSR2 -n false -p true -s false" \
+            -o "continue" \
+            -k "thread list" \
+            -k "thread backtrace all" \
+            -k "frame variable" \
+            -k "register read" \
+            -k "process kill" \
+            > out/lldb.txt 2>&1 &
+          LLDB=$!
           sleep 5
           xcrun simctl io "$UDID" screenshot out/1-launched.png || true
           for i in $(seq 1 18); do
@@ -137,9 +151,12 @@ jobs:
             --predicate 'process CONTAINS "VLC"' > out/vlc-log.txt 2>&1 || true
           echo "----- stderr (tail)"; tail -n 80 out/stderr.txt 2>/dev/null || true
           echo "----- system log (tail)"; tail -n 40 out/vlc-log.txt
+          for i in $(seq 1 12); do kill -0 "$LLDB" 2>/dev/null || break; sleep 5; done
+          kill "$LLDB" 2>/dev/null || true
+          echo "----- lldb"; cat out/lldb.txt
           sleep 10
           cp ~/Library/Logs/DiagnosticReports/*VLC* out/ 2>/dev/null || true
-          ls -la out
+          ls -la out ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -n 30
 
       - name: Summarize crash report
         if: always()
