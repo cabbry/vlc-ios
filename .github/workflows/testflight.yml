@@ -183,7 +183,9 @@ jobs:
             if [ "$BUNDLE" != "$3" ]; then
               echo "::error::Le profil $2 « $NAME » est pour $BUNDLE, attendu $3"; exit 1
             fi
-            if ! plutil -extract Platform json -o - "$RUNNER_TEMP/$2.plist" | grep -q "\"$PLATFORM\""; then
+            PLATFORMS=$(plutil -extract Platform xml1 -o - "$RUNNER_TEMP/$2.plist" 2>&1 || true)
+            if ! echo "$PLATFORMS" | grep -q "<string>$PLATFORM</string>"; then
+              echo "$PLATFORMS"
               echo "::error::Le profil $2 « $NAME » n'est pas un profil $PLATFORM"; exit 1
             fi
             cp "$f" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/$UUID.mobileprovision
