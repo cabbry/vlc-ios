@@ -36,13 +36,22 @@
                             <constraint firstAttribute="width" secondItem="tHQ-sR-zn4" secondAttribute="height" multiplier="1:1" id="f9I-1N-eD2"/>
                         </constraints>
                     </imageView>
-                    <progressView contentMode="scaleAspectFit" verticalHuggingPriority="750" progressViewStyle="bar" translatesAutoresizingMaskIntoConstraints="NO" id="pqN-nv-I6Z">
+                    <view hidden="YES" contentMode="scaleToFill" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pqN-nv-I6Z" userLabel="Progress Track">
                         <rect key="frame" x="64" y="210" width="180" height="4.5"/>
-                        <color key="tintColor" systemColor="systemOrangeColor"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Fl8-Pr-Fil" userLabel="Progress Fill">
+                                <rect key="frame" x="0.0" y="0.0" width="0.0" height="4.5"/>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" systemColor="tertiaryLabelColor"/>
                         <constraints>
                             <constraint firstAttribute="height" constant="4.5" id="ZPK-1X-XhR"/>
+                            <constraint firstItem="Fl8-Pr-Fil" firstAttribute="leading" secondItem="pqN-nv-I6Z" secondAttribute="leading" id="Fl8-Ld-Cn1"/>
+                            <constraint firstItem="Fl8-Pr-Fil" firstAttribute="top" secondItem="pqN-nv-I6Z" secondAttribute="top" id="Fl8-Tp-Cn2"/>
+                            <constraint firstItem="Fl8-Pr-Fil" firstAttribute="bottom" secondItem="pqN-nv-I6Z" secondAttribute="bottom" id="Fl8-Bt-Cn3"/>
+                            <constraint firstItem="Fl8-Pr-Fil" firstAttribute="width" secondItem="pqN-nv-I6Z" secondAttribute="width" multiplier="0.001" id="Fl8-Wd-Cn4"/>
                         </constraints>
-                    </progressView>
+                    </view>
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="NEW" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="CA8-hB-zq3">
                         <rect key="frame" x="216" y="219" width="28" height="15"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
@@ -95,6 +104,8 @@
                 <outlet property="checkBoxImageView" destination="WDU-Ht-4LP" id="pch-yN-DB7"/>
                 <outlet property="favorite" destination="bIV-pt-zuA" id="ewG-y7-KSO"/>
                 <outlet property="mediaNewLabel" destination="CA8-hB-zq3" id="8Fn-uu-SrU"/>
+                <outlet property="progressFillView" destination="Fl8-Pr-Fil" id="Fl8-Ou-Tl1"/>
+                <outlet property="progressFillWidthConstraint" destination="Fl8-Wd-Cn4" id="Fl8-Ou-Tl2"/>
                 <outlet property="progressView" destination="pqN-nv-I6Z" id="i3w-aC-dh8"/>
                 <outlet property="subtitleLabel" destination="I51-60-pwl" id="QAu-qM-AqE"/>
                 <outlet property="thumbnailImageView" destination="tHQ-sR-zn4" id="Lfb-zG-339"/>
@@ -108,6 +119,9 @@
         <image name="heart.fill" width="24" height="24"/>
         <systemColor name="systemOrangeColor">
             <color red="1" green="0.58431372550000005" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="tertiaryLabelColor">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.29803921568627451" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>

@@ -57,6 +57,9 @@ NS_ASSUME_NONNULL_BEGIN
 #endif
 
 - (void)configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:(id<VLCNetworkServerBrowserItem>)item;
+#if TARGET_OS_TV
+- (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withItem:(id<VLCNetworkServerBrowserItem>)item;
+#endif
 
 #pragma mark - Subtitles
 - (void)configureSubtitlesInMediaList:(VLCMediaList *)mediaList;
