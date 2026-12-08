@@ -17,6 +17,7 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 
 @interface VLCRemoteBrowsingTVCell ()
 @property (nonatomic) IBOutlet NSLayoutConstraint *aspectRationConstraint;
+@property (nonatomic) UIView *progressFillView;
 @property (nonatomic) UIImage *symbolImage;
 
 @end
@@ -31,8 +32,12 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     self.mediaNewLabel.hidden = YES;
     self.checkBoxImageView.hidden = YES;
     _thumbnailImageView.contentMode = UIViewContentModeScaleAspectFit;
-    _progressView.progressTintColor = [UIColor systemOrangeColor];
-    _progressView.trackTintColor = [UIColor colorWithWhite:1. alpha:.3];
+    _progressView.progressTintColor = UIColor.clearColor;
+    _progressView.trackTintColor = UIColor.clearColor;
+    _progressView.backgroundColor = [UIColor colorWithWhite:1. alpha:.3];
+    _progressFillView = [[UIView alloc] init];
+    _progressFillView.backgroundColor = UIColor.systemOrangeColor;
+    [_progressView addSubview:_progressFillView];
     _favorite.hidden = YES;
     self.selectedPreviously = NO;
     [self prepareForReuse];
@@ -115,6 +120,14 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 -(void)setMediaProgress:(float)mediaProgress
 {
     self.progressView.progress = mediaProgress;
+    [self setNeedsLayout];
+}
+
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    CGRect bounds = self.progressView.bounds;
+    self.progressFillView.frame = CGRectMake(0., 0., bounds.size.width * self.progressView.progress, bounds.size.height);
 }
 
 -(void)setMediaIsNew:(BOOL)mediaIsNew
