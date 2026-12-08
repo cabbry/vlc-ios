@@ -14,6 +14,7 @@
 #import "VLCNetworkServerBrowserVLCMedia.h"
 #import "NSString+SupportedMedia.h"
 #import "VLC-Swift.h"
+#import "VLCPlaybackService.h"
 
 @interface VLCNetworkServerBrowserVLCMedia () <VLCMediaDelegate>
 {
@@ -26,6 +27,8 @@
 @property (nonatomic) VLCMediaList *mediaList;
 @property (nonatomic) NSMutableArray<id<VLCNetworkServerBrowserItem>> *mutableItems;
 @property (nonatomic, readonly) NSDictionary *mediaOptions;
+
++ (void)setupSharedLibraryLoggers;
 
 @end
 @implementation VLCNetworkServerBrowserVLCMedia
@@ -54,6 +57,8 @@
         [mediaOptionsNoFilter setObject:@" " forKey:@":ignore-filetypes"];
         _mediaOptions = [mediaOptionsNoFilter copy];
 
+        [VLCNetworkServerBrowserVLCMedia setupSharedLibraryLoggers];
+
         _dialogProvider = [[VLCDialogProvider alloc] initWithLibrary:[VLCLibrary sharedLibrary] customUI:YES];
         _customDialogHandler = [[VLCCustomDialogRendererHandler alloc]
                                 initWithDialogProvider:_dialogProvider];
@@ -66,6 +71,15 @@
         _dialogProvider.customRenderer = _customDialogHandler;
     }
     return self;
+}
+
+/* browsing runs on the shared library, which never gets the player's loggers */
++ (void)setupSharedLibraryLoggers
+{
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        [VLCLibrary sharedLibrary].loggers = [VLCPlaybackService debugLoggers];
+    });
 }
 
 - (void)dealloc
