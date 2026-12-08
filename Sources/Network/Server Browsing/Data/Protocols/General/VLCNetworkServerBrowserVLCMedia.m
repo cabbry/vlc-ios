@@ -145,6 +145,38 @@
     return _rootMedia.parsedStatus;
 }
 
+/* DEBUG (fork only): the alert is the only channel that reaches a device without Xcode */
+- (NSString *)debugFailureDescriptionForStatus:(VLCMediaParsedStatus)status media:(VLCMedia *)media
+{
+    NSMutableString *description = [NSMutableString string];
+    [description appendFormat:@"status %u\n", (unsigned)status];
+    [description appendFormat:@"url %@\n", media.url.absoluteString ?: @"(none)"];
+
+    NSString *keyPath = self.mediaOptions[@"sftp-privatekey"];
+    if (keyPath.length == 0) {
+        [description appendString:@"no sftp-privatekey option"];
+        return description;
+    }
+
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    NSDictionary *attributes = [fileManager attributesOfItemAtPath:keyPath error:nil];
+    [description appendFormat:@"private %@ %@ b %@\n",
+     keyPath.lastPathComponent,
+     attributes[NSFileSize] ?: @"-",
+     [fileManager isReadableFileAtPath:keyPath] ? @"readable" : @"UNREADABLE"];
+
+    NSString *publicKeyPath = [keyPath stringByAppendingPathExtension:@"pub"];
+    NSDictionary *publicAttributes = [fileManager attributesOfItemAtPath:publicKeyPath error:nil];
+    NSString *publicKey = [NSString stringWithContentsOfFile:publicKeyPath
+                                                    encoding:NSUTF8StringEncoding
+                                                       error:nil];
+    [description appendFormat:@"public %@ b %@",
+     publicAttributes[NSFileSize] ?: @"MISSING",
+     [[publicKey componentsSeparatedByString:@" "] firstObject] ?: @"-"];
+
+    return description;
+}
+
 #pragma mark - media delegate
 
 - (void)mediaDidChangeSubitems:(VLCMedia *)aMedia
@@ -168,9 +200,11 @@
         /* a failed listing ends up here just like an empty one, so tell them apart */
         VLCMediaParsedStatus status = aMedia.parsedStatus;
         if (status == VLCMediaParsedStatusFailed || status == VLCMediaParsedStatusTimeout) {
+            NSDictionary *userInfo = @{NSLocalizedDescriptionKey:
+                                           [self debugFailureDescriptionForStatus:status media:aMedia]};
             NSError *error = [NSError errorWithDomain:NSURLErrorDomain
                                                  code:NSURLErrorCannotConnectToHost
-                                             userInfo:nil];
+                                             userInfo:userInfo];
             [self.delegate networkServerBrowser:self requestDidFailWithError:error];
             return;
         }

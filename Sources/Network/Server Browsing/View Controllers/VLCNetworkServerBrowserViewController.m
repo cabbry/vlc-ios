@@ -115,8 +115,11 @@
 
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error
 {
+    /* DEBUG (fork only): show what the browser knows instead of the canned message */
+    NSString *message = error.userInfo[NSLocalizedDescriptionKey]
+                        ?: NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil);
     [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
-                                         errorMessage:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
+                                         errorMessage:message
                                        viewController:self];
 }
 
