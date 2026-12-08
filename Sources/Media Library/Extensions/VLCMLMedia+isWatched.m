@@ -27,7 +27,7 @@
     // If the media is watched more than 95% and the remaining time is less than 2 minutes, it is watched.
     if (is95PercentWatched) {
         // Remaining duration in ms
-        if (self.progress * mediaDuration > 120000.) {
+        if ((1. - self.progress) * mediaDuration > 120000.) {
             return NO;
         }
 
