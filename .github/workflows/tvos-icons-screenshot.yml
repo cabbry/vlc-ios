@@ -1,0 +1,175 @@
+name: tvOS icons screenshot
+
+# Contrôle visuel PERSO (fork uniquement) : construit VLC tvOS pour le
+# simulateur, ouvre au lancement un dossier local contenant des sous-dossiers
+# (crochet injecté au build, jamais commité dans les sources) et prend des
+# captures en sombre, puis après passage en clair et retour en sombre pendant
+# que l'écran est affiché. Ne signe rien, n'envoie rien à TestFlight.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner label (macos-26 = arm64, macos-15-intel when arm64 capacity is short)"
+        default: macos-15-intel
+  push:
+    branches: [ci/tvos-icons-screenshot]
+    paths-ignore: ["**.md"]
+
+jobs:
+  shot:
+    name: tvOS icons (${{ matrix.variant }})
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [mr]
+    env:
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null \
+                    | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          [ -n "$XCODE" ] || XCODE=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          key: spm-${{ hashFiles('VLC.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Install CocoaPods dependencies
+        run: |
+          command -v pod >/dev/null || brew install cocoapods
+          pod install --repo-update
+
+      - name: Pick an Apple TV simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          tv = [(rt, dev) for rt, devs in d.items() if "tvOS" in rt for dev in devs]
+          tv.sort(key=lambda x: x[0])
+          print(tv[-1][1]["udid"] if tv else "")')
+          if [ -z "$UDID" ]; then
+            RT=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="tvOS" and x["isAvailable"]]; print(r[-1]["identifier"] if r else "")')
+            UDID=$(xcrun simctl create "Apple TV icons" com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K "$RT")
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: Inject a CI-only hook that opens a local folder
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("Sources/App/tvOS/AppleTVAppDelegate.m")
+          s = p.read_text()
+          anchor = "    [self.window makeKeyAndVisible];\n"
+          imp = '#import "AppleTVAppDelegate.h"\n'
+          hook = '''
+              if (NSProcessInfo.processInfo.environment[@"VLC_CI_BROWSE"].length > 0) {
+                  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(14 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                      NSFileManager *fm = NSFileManager.defaultManager;
+                      // que des films entamés : le premier a le focus, les autres non
+                      NSURL *root = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"Films"] isDirectory:YES];
+                      [fm createDirectoryAtURL:root withIntermediateDirectories:YES attributes:nil error:nil];
+                      NSDictionary<NSString *, NSNumber *> *ciFilms = @{@"Film A.mp4": @.6, @"Film B.mp4": @.3, @"Film C.mp4": @.85};
+                      for (NSString *name in ciFilms) {
+                          NSURL *ciFilm = [root URLByAppendingPathComponent:name];
+                          [fm createFileAtPath:ciFilm.path contents:[NSMutableData dataWithLength:4096] attributes:nil];
+                          VLCMLMedia *ciFilmMedia = [[VLCAppCoordinator sharedInstance].mediaLibraryService fetchOrCreateMediaWith:ciFilm];
+                          ciFilmMedia.progress = ciFilms[name].floatValue;
+                          NSLog(@"VLC-CI: film %@ in library: %@, progress %f", name, ciFilmMedia, ciFilmMedia.progress);
+                      }
+                      NSLog(@"VLC-CI: browse %@", root);
+                      VLCNetworkServerBrowserVLCMedia *ciBrowser = [[VLCNetworkServerBrowserVLCMedia alloc] initWithMedia:[VLCMedia mediaWithURL:root] options:@{}];
+                      VLCServerBrowsingTVViewController *ciVC = [[VLCServerBrowsingTVViewController alloc] initWithServerBrowser:ciBrowser];
+                      UINavigationController *ciNav = [[UINavigationController alloc] initWithRootViewController:ciVC];
+                      ciNav.modalPresentationStyle = UIModalPresentationFullScreen;
+                      [self.window.rootViewController presentViewController:ciNav animated:NO completion:nil];
+                      // simctl ui appearance n'existe pas sur tvOS : on bascule toute la fenêtre, comme le système
+                      UIWindow *ciWindow = self.window;
+                      void (^ciLog)(NSString *) = ^(NSString *when) {
+                          for (UICollectionViewCell *c in ciVC.collectionView.visibleCells) {
+                              if (![c isKindOfClass:[VLCRemoteBrowsingTVCell class]]) continue;
+                              VLCRemoteBrowsingTVCell *tc = (VLCRemoteBrowsingTVCell *)c;
+                              UIImageView *iv = tc.thumbnailImageView;
+                              UIView *track = iv.overlayContentView.subviews.firstObject;
+                              NSLog(@"VLC-CI: %@ %@ vc=%ld focused=%d progress=%.2f image=%@ track=%@ hidden=%d fill=%@", when, tc.title, (long)ciVC.traitCollection.userInterfaceStyle, c.focused, tc.mediaProgress, NSStringFromCGSize(iv.image.size), NSStringFromCGRect(track.frame), track.hidden, NSStringFromCGRect(track.subviews.firstObject.frame));
+                          }
+                      };
+                      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ ciLog(@"dark"); });
+                      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(12 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                          NSLog(@"VLC-CI: switch to light");
+                          ciWindow.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+                      });
+                      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(14 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ ciLog(@"light"); });
+                      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(28 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                          NSLog(@"VLC-CI: switch back to dark");
+                          ciWindow.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+                      });
+                      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(30 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ ciLog(@"dark again"); });
+                  });
+              }
+          '''
+          assert anchor in s and imp in s, "anchor not found"
+          s = s.replace(anchor, anchor + hook + "\n", 1)
+          s = s.replace(imp, imp + '#import "VLCNetworkServerBrowserVLCMedia.h"\n#import "VLCServerBrowsingTVViewController.h"\n#import "VLCRemoteBrowsingTVCell.h"\n#import <VLCMediaLibraryKit/VLCMediaLibraryKit.h>\n', 1)
+          p.write_text(s)
+          PY
+          git diff Sources/App/tvOS/AppleTVAppDelegate.m
+
+      - name: Build VLC-tvOS for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -workspace VLC.xcworkspace \
+            -scheme VLC-tvOS \
+            -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/dd \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -onlyUsePackageVersionsFromResolvedFile \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -n 40
+
+      - name: Open the folder and take screenshots
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          APP=$(find build/dd/Build/Products/Debug-appletvsimulator -maxdepth 1 -name '*.app' | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          mkdir -p out
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          SIMCTL_CHILD_VLC_CI_BROWSE=1 xcrun simctl launch --terminate-running-process             --stdout="$PWD/out/stdout.txt" --stderr="$PWD/out/stderr.txt" "$UDID" "$BID"
+          sleep 10
+          xcrun simctl io "$UDID" screenshot "out/1-servers.png" || true
+          sleep 11
+          xcrun simctl io "$UDID" screenshot "out/2-films-dark.png" || true
+          sleep 12
+          xcrun simctl io "$UDID" screenshot "out/3-films-light.png" || true
+          sleep 14
+          xcrun simctl io "$UDID" screenshot "out/4-films-dark-again.png" || true
+          xcrun simctl spawn "$UDID" log show --last 5m --style compact \
+            --predicate 'process CONTAINS "VLC"' > out/vlc-log.txt 2>&1 || true
+          grep -h "VLC-CI" out/stderr.txt out/vlc-log.txt | head -20 || true
+          ls -la out
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvos-icons-${{ matrix.variant }}
+          path: out
+          if-no-files-found: ignore
+          retention-days: 5
