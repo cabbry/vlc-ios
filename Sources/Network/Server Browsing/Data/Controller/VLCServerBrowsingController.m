@@ -20,6 +20,8 @@
 
 #if TARGET_OS_TV
 #import "VLCFullscreenMovieTVViewController.h"
+#import "VLCAppCoordinator.h"
+#import "VLCMLMedia+isWatched.h"
 #else
 #import "VLCNetworkListCell.h"
 #endif
@@ -31,9 +33,7 @@
 
 @interface VLCServerBrowsingController()
 {
-#if !TARGET_OS_TV
     MediaLibraryService *_medialibraryService;
-#endif
 }
 @end
 
@@ -49,7 +49,9 @@
     if (self) {
         _viewController = viewController;
         _serverBrowser = browser;
-#if !TARGET_OS_TV
+#if TARGET_OS_TV
+        _medialibraryService = [VLCAppCoordinator sharedInstance].mediaLibraryService;
+#else
         _medialibraryService = medialibraryService;
 #endif
     }
@@ -138,19 +140,31 @@
     }
     cell.title = item.name;
 
-    NSURL *thumbnailURL = nil;
-#if !TARGET_OS_TV
     VLCMLMedia *media = [_medialibraryService fetchMediaWith:[item URL]];
-    if (media != nil) {
-        thumbnailURL = media.thumbnail;
-    } else if ([item respondsToSelector:@selector(thumbnailURL)]) {
-#else
-        if ([item respondsToSelector:@selector(thumbnailURL)]) {
-#endif
+    NSURL *thumbnailURL = media.thumbnail;
+    if (thumbnailURL == nil && [item respondsToSelector:@selector(thumbnailURL)]) {
         thumbnailURL = item.thumbnailURL;
     }
     [cell setThumbnailURL:thumbnailURL];
+
+#if TARGET_OS_TV
+    [self configureProgressOfCell:cell withMedia:item.isContainer ? nil : media];
+#endif
 }
+
+#if TARGET_OS_TV
+- (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withItem:(id<VLCNetworkServerBrowserItem>)item
+{
+    [self configureProgressOfCell:cell withMedia:item.isContainer ? nil : [_medialibraryService fetchMediaWith:item.URL]];
+}
+
+- (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withMedia:(VLCMLMedia *)media
+{
+    BOOL continuePlayback = [[NSUserDefaults standardUserDefaults] boolForKey:KVLCContinuePlaybackWhereLeftOff];
+    cell.mediaProgress = media.progress;
+    cell.progressViewHidden = !continuePlayback || media.progress <= 0. || [media isWatched];
+}
+#endif
 
 #pragma mark - subtitles
 

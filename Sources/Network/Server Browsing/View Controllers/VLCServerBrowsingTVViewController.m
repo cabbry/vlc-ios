@@ -106,6 +106,13 @@
 {
     [super viewDidAppear:animated];
     [self.serverBrowser update];
+
+    for (NSIndexPath *indexPath in self.collectionView.indexPathsForVisibleItems) {
+        UICollectionViewCell *cell = [self.collectionView cellForItemAtIndexPath:indexPath];
+        if (indexPath.row < self.items.count && [cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
+            [self.browsingController configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withItem:self.items[indexPath.row]];
+        }
+    }
 }
 
 - (void)setSubdirectoryBrowserClass:(Class)subdirectoryBrowserClass

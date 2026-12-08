@@ -16,9 +16,17 @@
 NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 
 @interface VLCRemoteBrowsingTVCell ()
+{
+    UIView *_progressTrackView;
+    UIView *_progressFillView;
+    float _mediaProgress;
+}
 @property (nonatomic) IBOutlet NSLayoutConstraint *aspectRationConstraint;
 
 @end
+
+static const CGFloat kVLCRemoteBrowsingTVCellProgressInset = 12.;
+static const CGFloat kVLCRemoteBrowsingTVCellProgressHeight = 6.;
 
 @implementation VLCRemoteBrowsingTVCell
 
@@ -32,7 +40,39 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     _thumbnailImageView.contentMode = UIViewContentModeScaleAspectFit;
     _favorite.hidden = YES;
     self.selectedPreviously = NO;
+
+    // in the overlay of the thumbnail, so that the bar follows the focus effect
+    _progressTrackView = [[UIView alloc] init];
+    _progressTrackView.backgroundColor = [UIColor colorWithWhite:.5 alpha:.5];
+    _progressTrackView.layer.cornerRadius = kVLCRemoteBrowsingTVCellProgressHeight / 2.;
+    _progressTrackView.clipsToBounds = YES;
+    _progressTrackView.hidden = YES;
+    _progressFillView = [[UIView alloc] init];
+    _progressFillView.backgroundColor = PresentationTheme.current.colors.orangeUI;
+    [_progressTrackView addSubview:_progressFillView];
+    [_thumbnailImageView.overlayContentView addSubview:_progressTrackView];
+
     [self prepareForReuse];
+}
+
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    [self.contentView layoutIfNeeded];
+
+    CGRect bounds = _thumbnailImageView.bounds;
+    CGRect trackFrame = CGRectMake(kVLCRemoteBrowsingTVCellProgressInset,
+                                   CGRectGetMaxY(bounds) - kVLCRemoteBrowsingTVCellProgressInset - kVLCRemoteBrowsingTVCellProgressHeight,
+                                   MAX(CGRectGetWidth(bounds) - 2. * kVLCRemoteBrowsingTVCellProgressInset, 0.),
+                                   kVLCRemoteBrowsingTVCellProgressHeight);
+    _progressTrackView.frame = trackFrame;
+
+    CGFloat fillWidth = trackFrame.size.width * MIN(MAX(_mediaProgress, 0.f), 1.f);
+    BOOL rightToLeft = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    _progressFillView.frame = CGRectMake(rightToLeft ? trackFrame.size.width - fillWidth : 0.,
+                                         0.,
+                                         fillWidth,
+                                         trackFrame.size.height);
 }
 
 - (void)prepareForReuse
@@ -72,9 +112,10 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     self.titleLabel.text = title;
 }
 
--(void)setMediaProgress:(float)mediaProgress
+-(void)setMediaProgress:(float)progress
 {
-    self.progressView.progress = mediaProgress;
+    _mediaProgress = progress;
+    [self setNeedsLayout];
 }
 
 -(void)setMediaIsNew:(BOOL)mediaIsNew
@@ -90,7 +131,7 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 
 -(void)setProgressViewHidden:(BOOL)progressViewHidden
 {
-    self.progressView.hidden = progressViewHidden;
+    _progressTrackView.hidden = progressViewHidden;
 }
 
 - (NSString *)title
@@ -119,7 +160,7 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 }
 
 @synthesize isFavorable;
-@synthesize mediaProgress;
+@synthesize mediaProgress = _mediaProgress;
 
 @synthesize mediaIsNew;
 
