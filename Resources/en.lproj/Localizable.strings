@@ -395,6 +395,13 @@
 "BONJOUR_FILE_SERVERS" = "BONJOUR File Server";
 "DSM_WORKGROUP" = "Workgroup";
 
+"SFTP_PRIVATE_KEY_UNREADABLE" = "The selected file could not be read.";
+"SFTP_PRIVATE_KEY_NOT_A_KEY" = "The selected file is not an SSH private key.";
+"SFTP_PRIVATE_KEY_ENCRYPTED" = "Keys protected by a passphrase are not supported. Import a key without a passphrase.";
+"SFTP_PRIVATE_KEY_NO_PUBLIC_KEY" = "The matching public key is missing. Select the private key and its .pub file together.";
+"SFTP_PRIVATE_KEY_STORAGE_FAILED" = "The key could not be stored on this device.";
+"SFTP_PRIVATE_KEY_UNSUPPORTED_TYPE" = "Only RSA keys in the OpenSSH or PEM format are supported.";
+
 "URL_NOT_SUPPORTED" = "The URL can't be opened";
 
 // Insert %@ where play-pause-glyph should be placed

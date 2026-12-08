@@ -416,7 +416,9 @@
 		7D3784C3183A9938009EE944 /* VLCStatusLabel.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D3784BD183A9938009EE944 /* VLCStatusLabel.m */; };
 		7D389AB42B5BEB8200F9D845 /* VLCCurrency.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D389AB32B5BEB8200F9D845 /* VLCCurrency.m */; };
 		7D38BF90249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D38BF8F249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m */; };
+		7DB5F0012F10000100AB0001 /* VLCSFTPPrivateKeyStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DB5F0002F10000100AB0002 /* VLCSFTPPrivateKeyStore.m */; };
 		7D38BF91249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D38BF8F249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m */; };
+		7DB5F0012F10000100AB0002 /* VLCSFTPPrivateKeyStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DB5F0002F10000100AB0002 /* VLCSFTPPrivateKeyStore.m */; };
 		7D398DC11CC3E709002C999A /* VLCLocalNetworkServiceBrowserBonjour.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D398DC01CC3E709002C999A /* VLCLocalNetworkServiceBrowserBonjour.m */; };
 		7D398DC21CC3E709002C999A /* VLCLocalNetworkServiceBrowserBonjour.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D398DC01CC3E709002C999A /* VLCLocalNetworkServiceBrowserBonjour.m */; };
 		7D39AA6C3050166B0079EF02 /* PodcastFeedURLHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D39AA6B3050166B0079EF02 /* PodcastFeedURLHandler.swift */; };
@@ -586,6 +588,7 @@
 		7D50C6432BBD20DF00B9F1A0 /* EditActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D4756B023607D49005F670E /* EditActions.swift */; };
 		7D50C6442BBD20DF00B9F1A0 /* VLCOpenInActivity.m in Sources */ = {isa = PBXBuildFile; fileRef = 8F91EC78195CEC7900F5BCBA /* VLCOpenInActivity.m */; };
 		7D50C6452BBD20DF00B9F1A0 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D38BF8F249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m */; };
+		7DB5F0012F10000100AB0003 /* VLCSFTPPrivateKeyStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DB5F0002F10000100AB0002 /* VLCSFTPPrivateKeyStore.m */; };
 		7D50C6462BBD20DF00B9F1A0 /* VLCNetworkServerBrowserPlex.m in Sources */ = {isa = PBXBuildFile; fileRef = DD3EFF161BDEBCE500B68579 /* VLCNetworkServerBrowserPlex.m */; };
 		7D50C6482BBD20DF00B9F1A0 /* VLCNetworkLoginDataSourceProtocol.m in Sources */ = {isa = PBXBuildFile; fileRef = DDF908E31CFCD97400108B70 /* VLCNetworkLoginDataSourceProtocol.m */; };
 		7D50C6492BBD20DF00B9F1A0 /* SirikitIntentCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F9108342A67AC76007EB0D5 /* SirikitIntentCoordinator.swift */; };
@@ -1029,6 +1032,7 @@
 		7DA514A92EF82B63000C9995 /* EditActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D4756B023607D49005F670E /* EditActions.swift */; };
 		7DA514AA2EF82B63000C9995 /* VLCOpenInActivity.m in Sources */ = {isa = PBXBuildFile; fileRef = 8F91EC78195CEC7900F5BCBA /* VLCOpenInActivity.m */; };
 		7DA514AB2EF82B63000C9995 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D38BF8F249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m */; };
+		7DB5F0012F10000100AB0004 /* VLCSFTPPrivateKeyStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DB5F0002F10000100AB0002 /* VLCSFTPPrivateKeyStore.m */; };
 		7DA514AC2EF82B63000C9995 /* VLCNetworkServerBrowserPlex.m in Sources */ = {isa = PBXBuildFile; fileRef = DD3EFF161BDEBCE500B68579 /* VLCNetworkServerBrowserPlex.m */; };
 		7DA514AE2EF82B63000C9995 /* VLCNetworkLoginDataSourceProtocol.m in Sources */ = {isa = PBXBuildFile; fileRef = DDF908E31CFCD97400108B70 /* VLCNetworkLoginDataSourceProtocol.m */; };
 		7DA514AF2EF82B63000C9995 /* SirikitIntentCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F9108342A67AC76007EB0D5 /* SirikitIntentCoordinator.swift */; };
@@ -2181,6 +2185,8 @@
 		7D389AB32B5BEB8200F9D845 /* VLCCurrency.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCCurrency.m; sourceTree = "<group>"; };
 		7D38BF8E249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "VLCNetworkServerBrowserVLCMedia+SFTP.h"; sourceTree = "<group>"; };
 		7D38BF8F249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "VLCNetworkServerBrowserVLCMedia+SFTP.m"; sourceTree = "<group>"; };
+		7DB5F0002F10000100AB0001 /* VLCSFTPPrivateKeyStore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCSFTPPrivateKeyStore.h; sourceTree = "<group>"; };
+		7DB5F0002F10000100AB0002 /* VLCSFTPPrivateKeyStore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCSFTPPrivateKeyStore.m; sourceTree = "<group>"; };
 		7D398DBF1CC3E709002C999A /* VLCLocalNetworkServiceBrowserBonjour.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLocalNetworkServiceBrowserBonjour.h; sourceTree = "<group>"; };
 		7D398DC01CC3E709002C999A /* VLCLocalNetworkServiceBrowserBonjour.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLocalNetworkServiceBrowserBonjour.m; sourceTree = "<group>"; };
 		7D39AA6B3050166B0079EF02 /* PodcastFeedURLHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastFeedURLHandler.swift; sourceTree = "<group>"; };
@@ -4476,6 +4482,8 @@
 			children = (
 				7D38BF8E249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.h */,
 				7D38BF8F249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m */,
+				7DB5F0002F10000100AB0001 /* VLCSFTPPrivateKeyStore.h */,
+				7DB5F0002F10000100AB0002 /* VLCSFTPPrivateKeyStore.m */,
 			);
 			path = SFTP;
 			sourceTree = "<group>";
@@ -6142,6 +6150,7 @@
 				7DE0A9452F94247E0020980C /* AppearanceManager.swift in Sources */,
 				DD3EFF3C1BDEBCE500B68579 /* VLCNetworkServerBrowserVLCMedia.m in Sources */,
 				7D38BF91249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */,
+				7DB5F0012F10000100AB0002 /* VLCSFTPPrivateKeyStore.m in Sources */,
 				FEEDDA00000000000000B001 /* VLCNetworkServerBrowserVLCMedia+WebDAV.m in Sources */,
 				7DC7BA9528C8954B00109F28 /* NSString+SupportedMedia.m in Sources */,
 				7D3B2EB62F6D6C6A0067C419 /* VLCMovieTVCollectionViewCell.m in Sources */,
@@ -6328,6 +6337,7 @@
 				7D50C6442BBD20DF00B9F1A0 /* VLCOpenInActivity.m in Sources */,
 				44E9F0972D62C8FA00F50277 /* UIView+Accessibility.swift in Sources */,
 				7D50C6452BBD20DF00B9F1A0 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */,
+				7DB5F0012F10000100AB0003 /* VLCSFTPPrivateKeyStore.m in Sources */,
 				7D0BE2742FF2B6EE0002D451 /* UIView+Corners.swift in Sources */,
 				7D899D1D2FF2948400B5C8E6 /* TrackSelectorCell.swift in Sources */,
 				7D899D1F2FF2948400B5C8E6 /* RoundedCornerPlayerButton.swift in Sources */,
@@ -6692,6 +6702,7 @@
 				7D50F922301129F800005A38 /* RadioStationEntity.swift in Sources */,
 				7D42687430A472FD00D73259 /* MediaNavigationBarLayout.swift in Sources */,
 				7D38BF90249799CA00902087 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */,
+				7DB5F0012F10000100AB0001 /* VLCSFTPPrivateKeyStore.m in Sources */,
 				FEEDDA00000000000000B003 /* VLCNetworkServerBrowserVLCMedia+WebDAV.m in Sources */,
 				DD3EFF4D1BDEBCE500B68579 /* VLCNetworkServerBrowserPlex.m in Sources */,
 				7DC27E933056849C00D33BEE /* UIButton+OverlayControl.swift in Sources */,
@@ -7076,6 +7087,7 @@
 				7DCFE6613017F3B700803FD0 /* InboxManager.swift in Sources */,
 				327973442FF7976D0007E3EC /* URL+printAllFiles.swift in Sources */,
 				7DA514AB2EF82B63000C9995 /* VLCNetworkServerBrowserVLCMedia+SFTP.m in Sources */,
+				7DB5F0012F10000100AB0004 /* VLCSFTPPrivateKeyStore.m in Sources */,
 				FEEDDA00000000000000B004 /* VLCNetworkServerBrowserVLCMedia+WebDAV.m in Sources */,
 				7DA514AC2EF82B63000C9995 /* VLCNetworkServerBrowserPlex.m in Sources */,
 				7DD32362300143D300C9A583 /* VLCCarPlayLibraryController.m in Sources */,
