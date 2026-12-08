@@ -15,6 +15,7 @@
 #import "VLCPlayerDisplayController.h"
 #import "VLCPlaybackService.h"
 #import "VLCServerBrowsingController.h"
+#import "VLCNetworkServerSearchBrowser.h"
 #import "VLCMaskView.h"
 #import "GRKArrayDiff+UICollectionView.h"
 #import "VLCFavoriteService.h"
@@ -24,10 +25,10 @@
 {
     UIActivityIndicatorView *_activityIndicator;
     VLCFavoriteService *_favoriteService;
+    BOOL _reloadingAutomatically;
 }
 @property (nonatomic) VLCServerBrowsingController *browsingController;
 @property (nonatomic) NSArray<id <VLCNetworkServerBrowserItem>> *items;
-@property (nonatomic) UITapGestureRecognizer *playPausePressRecognizer;
 @property (nonatomic) UITapGestureRecognizer *cancelRecognizer;
 @end
 
@@ -97,6 +98,11 @@
     cancelRecognizer.enabled = self.editing;
     self.cancelRecognizer = cancelRecognizer;
     [self.view addGestureRecognizer:cancelRecognizer];
+
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(applicationDidBecomeActive:)
+                                                 name:UIApplicationDidBecomeActiveNotification
+                                               object:nil];
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -192,7 +198,21 @@
 
 - (void)reloadData
 {
+    // the presented search shows its own results
+    if (!self.presentedViewController) {
+        [_activityIndicator startAnimating];
+    }
     [self.serverBrowser update];
+}
+
+- (void)applicationDidBecomeActive:(NSNotification *)notification
+{
+    // search results get reloaded through the browser they filter
+    if (self.viewIfLoaded.window == nil || [self.serverBrowser isKindOfClass:[VLCNetworkServerSearchBrowser class]]) {
+        return;
+    }
+    _reloadingAutomatically = YES;
+    [self reloadData];
 }
 
 #pragma mark - VLCNetworkServerBrowserDelegate
@@ -215,8 +235,9 @@
                                dataSourceUpdate:^{
         self.items = newItems;
     } completion:nil];
+    _reloadingAutomatically = NO;
+    [self->_activityIndicator stopAnimating];
     if (self.items.count == 0) {
-        [self->_activityIndicator stopAnimating];
         self.nothingFoundLabel.hidden = NO;
     }
 }
@@ -228,9 +249,13 @@
 
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error {
 
-    [self vlc_showAlertWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
-                         message:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
-                     buttonTitle:NSLocalizedString(@"BUTTON_OK", nil)];
+    // keep the listing shown without an alert when reloading on return to the app
+    if (!_reloadingAutomatically) {
+        [self vlc_showAlertWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
+                             message:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
+                         buttonTitle:NSLocalizedString(@"BUTTON_OK", nil)];
+    }
+    _reloadingAutomatically = NO;
 
     [_activityIndicator stopAnimating];
 }
