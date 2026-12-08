@@ -1242,9 +1242,7 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
 #pragma clang diagnostic pop
 
                 if (![self _applyStartPositionIfNeeded]) {
-#if !TARGET_OS_TV
                     [self _recoverLastPlaybackState];
-#endif
                 }
                 [self restoreDelaysForMedia:[VLCMLMedia mediaForPlayingMedia:self->_mediaPlayer.media]];
                 [self setNeedsMetadataUpdate];
@@ -2367,6 +2365,12 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
         } else {
             continuePlayback = [[[NSUserDefaults standardUserDefaults] objectForKey:kVLCSettingContinuePlayback] integerValue];
         }
+
+#if TARGET_OS_TV
+        if (libraryMedia.nbSubscriptions == 0) {
+            continuePlayback = [[NSUserDefaults standardUserDefaults] boolForKey:KVLCContinuePlaybackWhereLeftOff] ? 1 : -1;
+        }
+#endif
 
         #if TARGET_OS_IOS
         if (continuePlayback == 0 && [self _carPlayIsConnected]) {
