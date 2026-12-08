@@ -148,10 +148,21 @@
 
         if (self.mediaList.count != 0) {
             [self.delegate networkServerBrowserDidUpdate:self];
-        } else {
-            if ([self.delegate respondsToSelector:@selector(networkServerBrowserEndParsing:)]) {
-                [self.delegate networkServerBrowserEndParsing:self];
-            }
+            return;
+        }
+
+        /* a failed listing ends up here just like an empty one, so tell them apart */
+        VLCMediaParsedStatus status = aMedia.parsedStatus;
+        if (status == VLCMediaParsedStatusFailed || status == VLCMediaParsedStatusTimeout) {
+            NSError *error = [NSError errorWithDomain:NSURLErrorDomain
+                                                 code:NSURLErrorCannotConnectToHost
+                                             userInfo:nil];
+            [self.delegate networkServerBrowser:self requestDidFailWithError:error];
+            return;
+        }
+
+        if ([self.delegate respondsToSelector:@selector(networkServerBrowserEndParsing:)]) {
+            [self.delegate networkServerBrowserEndParsing:self];
         }
     });
 }
