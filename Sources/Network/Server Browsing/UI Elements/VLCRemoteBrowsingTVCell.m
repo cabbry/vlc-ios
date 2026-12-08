@@ -34,7 +34,7 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     _thumbnailImageView.contentMode = UIViewContentModeScaleAspectFit;
     _progressView.progressTintColor = UIColor.clearColor;
     _progressView.trackTintColor = UIColor.clearColor;
-    _progressView.backgroundColor = [UIColor colorWithWhite:1. alpha:.3];
+    _progressView.backgroundColor = UIColor.tertiaryLabelColor;
     _progressFillView = [[UIView alloc] init];
     _progressFillView.backgroundColor = UIColor.systemOrangeColor;
     [_progressView addSubview:_progressFillView];
@@ -51,6 +51,7 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
     self.title = nil;
     self.subtitle = nil;
     self.selectedPreviously = NO;
+    self.progressView.hidden = YES;
 }
 
 - (void)setIsFavorable:(BOOL)isFavorable
@@ -127,7 +128,9 @@ NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
 {
     [super layoutSubviews];
     CGRect bounds = self.progressView.bounds;
-    self.progressFillView.frame = CGRectMake(0., 0., bounds.size.width * self.progressView.progress, bounds.size.height);
+    CGFloat width = bounds.size.width * self.progressView.progress;
+    BOOL rightToLeft = self.progressView.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    self.progressFillView.frame = CGRectMake(rightToLeft ? bounds.size.width - width : 0., 0., width, bounds.size.height);
 }
 
 -(void)setMediaIsNew:(BOOL)mediaIsNew
