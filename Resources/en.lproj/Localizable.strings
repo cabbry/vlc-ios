@@ -396,6 +396,7 @@
 "DSM_WORKGROUP" = "Workgroup";
 
 "SFTP_PRIVATE_KEY" = "SSH private key";
+"SFTP_PRIVATE_KEY_PLACEHOLDER" = "SSH private key (optional)";
 "SFTP_PRIVATE_KEY_REPLACE" = "Replace key";
 "SFTP_PRIVATE_KEY_REMOVE" = "Remove key";
 "SFTP_PRIVATE_KEY_IMPORT_FAILED" = "The key could not be imported";

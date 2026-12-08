@@ -94,7 +94,7 @@ static const NSUInteger VLCNetworkServerLoginIndexPrivateKey = VLCNetworkServerL
     BOOL editable = YES;
 
     if ([self isPrivateKeyRow:row]) {
-        labelString = NSLocalizedString(@"SFTP_PRIVATE_KEY", nil);
+        labelString = NSLocalizedString(@"SFTP_PRIVATE_KEY_PLACEHOLDER", nil);
         valueString = self.loginInformation.privateKeyName;
         /* the row opens a document picker instead of the keyboard */
         editable = NO;
