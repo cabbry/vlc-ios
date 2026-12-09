@@ -1377,6 +1377,7 @@
 		7DD32363300143D300C9A583 /* VLCCarPlayLibraryController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD32361300143D300C9A583 /* VLCCarPlayLibraryController.m */; };
 		7DD3236630014BF300C9A583 /* UIImage+PaddedImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD3236530014BF300C9A583 /* UIImage+PaddedImage.m */; };
 		7DD3236730014BF300C9A583 /* UIImage+PaddedImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD3236530014BF300C9A583 /* UIImage+PaddedImage.m */; };
+		7DD3236830014BF300C9A583 /* UIImage+PaddedImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD3236530014BF300C9A583 /* UIImage+PaddedImage.m */; };
 		7DD57AEE3029F286001D54CF /* VLCArtworkCacher.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD57AED3029F286001D54CF /* VLCArtworkCacher.m */; };
 		7DD57AEF3029F286001D54CF /* VLCArtworkCacher.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD57AED3029F286001D54CF /* VLCArtworkCacher.m */; };
 		7DD57AF03029F286001D54CF /* VLCArtworkCacher.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD57AED3029F286001D54CF /* VLCArtworkCacher.m */; };
@@ -6134,6 +6135,7 @@
 				22ABF9E72A76B2FB00F02453 /* SortModel.swift in Sources */,
 				7D398DC21CC3E709002C999A /* VLCLocalNetworkServiceBrowserBonjour.m in Sources */,
 				7DC869D228CB84AF00EE99F8 /* VLCRemoteBrowsingTVCell.m in Sources */,
+				7DD3236830014BF300C9A583 /* UIImage+PaddedImage.m in Sources */,
 				7D4BE51E301A5CDA00277F3E /* VLCSavedServerList.m in Sources */,
 				7DC869C728CB7F6E00EE99F8 /* VLCServerListTVViewController.m in Sources */,
 				7D3B2EB72F6D6E1D0067C419 /* PresentationTheme.swift in Sources */,

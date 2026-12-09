@@ -19,6 +19,7 @@
 #import "VLCPlaybackService.h"
 
 #if TARGET_OS_TV
+#import "VLCRemoteBrowsingTVCell.h"
 #import "VLCFullscreenMovieTVViewController.h"
 #import "VLCAppCoordinator.h"
 #import "VLCMLMedia+isWatched.h"
@@ -79,7 +80,11 @@
 - (UIImage *)folderImage
 {
     if (!_folderImage)
+#if TARGET_OS_TV
+        _folderImage = [VLCRemoteBrowsingTVCell thumbnailImageForSymbol:@"folder"];
+#else
         _folderImage = [UIImage systemImageNamed:@"folder"];
+#endif
 
     return _folderImage;
 }
@@ -87,7 +92,11 @@
 - (UIImage *)streamImage
 {
     if (!_streamImage) {
+#if TARGET_OS_TV
+        _streamImage = [VLCRemoteBrowsingTVCell thumbnailImageForSymbol:@"antenna.radiowaves.left.and.right"];
+#else
         _streamImage = [UIImage systemImageNamed:@"antenna.radiowaves.left.and.right"];
+#endif
     }
 
     return _streamImage;
