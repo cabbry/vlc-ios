@@ -15,6 +15,7 @@
 #import "VLCPlayerDisplayController.h"
 #import "VLCPlaybackService.h"
 #import "VLCServerBrowsingController.h"
+#import "VLCNetworkServerSearchBrowser.h"
 #import "VLCMaskView.h"
 #import "GRKArrayDiff+UICollectionView.h"
 #import "VLCFavoriteService.h"
@@ -27,7 +28,6 @@
 }
 @property (nonatomic) VLCServerBrowsingController *browsingController;
 @property (nonatomic) NSArray<id <VLCNetworkServerBrowserItem>> *items;
-@property (nonatomic) UITapGestureRecognizer *playPausePressRecognizer;
 @property (nonatomic) UITapGestureRecognizer *cancelRecognizer;
 @end
 
@@ -98,10 +98,10 @@
     self.cancelRecognizer = cancelRecognizer;
     [self.view addGestureRecognizer:cancelRecognizer];
 
-    UITapGestureRecognizer *playPauseRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(reloadData)];
-    playPauseRecognizer.allowedPressTypes = @[@(UIPressTypePlayPause)];
-    self.playPausePressRecognizer = playPauseRecognizer;
-    [self.view addGestureRecognizer:playPauseRecognizer];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(applicationDidBecomeActive:)
+                                                 name:UIApplicationDidBecomeActiveNotification
+                                               object:nil];
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -199,7 +199,20 @@
 
 - (void)reloadData
 {
+    // the presented search shows its own results
+    if (!self.presentedViewController) {
+        [_activityIndicator startAnimating];
+    }
     [self.serverBrowser update];
+}
+
+- (void)applicationDidBecomeActive:(NSNotification *)notification
+{
+    // search results get reloaded through the browser they filter
+    if (self.viewIfLoaded.window == nil || [self.serverBrowser isKindOfClass:[VLCNetworkServerSearchBrowser class]]) {
+        return;
+    }
+    [self reloadData];
 }
 
 #pragma mark - VLCNetworkServerBrowserDelegate
@@ -222,8 +235,8 @@
                                dataSourceUpdate:^{
         self.items = newItems;
     } completion:nil];
+    [self->_activityIndicator stopAnimating];
     if (self.items.count == 0) {
-        [self->_activityIndicator stopAnimating];
         self.nothingFoundLabel.hidden = NO;
     }
 }
