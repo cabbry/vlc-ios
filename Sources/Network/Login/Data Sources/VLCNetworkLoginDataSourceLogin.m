@@ -13,6 +13,7 @@
 #import "VLCNetworkLoginDataSourceLogin.h"
 #import "VLCNetworkLoginViewFieldCell.h"
 #import "VLCNetworkLoginViewButtonCell.h"
+#import "VLCNetworkServerBrowserVLCMedia+SFTP.h"
 
 typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
     VLCNetworkServerLoginIndexServer,
@@ -24,6 +25,9 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
     VLCNetworkServerLoginIndexCount,
     VLCNetworkServerLoginIndexFieldCount = VLCNetworkServerLoginIndexSave
 };
+
+/* SFTP only, between the password and the additional fields */
+static const NSUInteger VLCNetworkServerLoginIndexPrivateKey = VLCNetworkServerLoginIndexPassword + 1;
 
 @interface VLCNetworkLoginDataSourceLogin () <VLCNetworkLoginViewFieldCellDelegate>
 @property (nonatomic, weak) UITableView *tableView;
@@ -48,11 +52,31 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
 
 #pragma mark - helper
 
+/* a private key is of no use to the other protocols */
+- (BOOL)showsPrivateKeyRow
+{
+    return [self.loginInformation.protocolIdentifier isEqualToString:VLCNetworkServerProtocolIdentifierSFTP];
+}
+
+- (NSUInteger)additionalFieldRowForRow:(NSUInteger)row
+{
+    return row - VLCNetworkServerLoginIndexFieldCount - (self.showsPrivateKeyRow ? 1 : 0);
+}
+
+- (NSUInteger)buttonRowIndexForRow:(NSUInteger)row
+{
+    return row - self.loginInformation.additionalFields.count - (self.showsPrivateKeyRow ? 1 : 0);
+}
+
+- (BOOL)isPrivateKeyRow:(NSUInteger)row
+{
+    return self.showsPrivateKeyRow && row == VLCNetworkServerLoginIndexPrivateKey;
+}
+
 - (void)configureButtonCell:(VLCNetworkLoginViewButtonCell *)buttonCell forRow:(NSUInteger)row
 {
     NSString *labelString = nil;
-    NSUInteger additionalFieldsCount = self.loginInformation.additionalFields.count;
-    NSUInteger buttonRowIndex = row-additionalFieldsCount;
+    NSUInteger buttonRowIndex = [self buttonRowIndexForRow:row];
     if (buttonRowIndex == VLCNetworkServerLoginIndexSave) {
         labelString = NSLocalizedString(@"BUTTON_SAVE", nil);
     }
@@ -67,8 +91,14 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
     NSString *valueString = nil;
     UIReturnKeyType returnKeyType = UIReturnKeyNext;
     NSString *textContentType = nil;
+    BOOL editable = YES;
 
-    switch (row) {
+    if ([self isPrivateKeyRow:row]) {
+        labelString = NSLocalizedString(@"SFTP_PRIVATE_KEY_PLACEHOLDER", nil);
+        valueString = self.loginInformation.privateKeyName;
+        /* the row opens a document picker instead of the keyboard */
+        editable = NO;
+    } else switch (row) {
         case VLCNetworkServerLoginIndexServer:
             keyboardType = UIKeyboardTypeURL;
             labelString = NSLocalizedString(@"SERVER", nil);
@@ -96,7 +126,7 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
             textContentType = UITextContentTypePassword;
             break;
         default: {
-            NSUInteger additionalFieldRow = row-VLCNetworkServerLoginIndexFieldCount;
+            NSUInteger additionalFieldRow = [self additionalFieldRowForRow:row];
             NSArray <VLCNetworkServerLoginInformationField *> *additionalFields = self.loginInformation.additionalFields;
             VLCNetworkServerLoginInformationField *field = additionalFields[additionalFieldRow];
             if (field.type == VLCNetworkServerLoginInformationFieldTypeNumber) {
@@ -119,11 +149,16 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
     textField.returnKeyType          = returnKeyType;
     textField.tag                    = row;
     textField.textContentType = textContentType;
+    textField.enabled = editable;
     fieldCell.delegate = self;
 }
 
 - (void)updatedStringValue:(NSString *)string forRow:(NSUInteger)row
 {
+    if ([self isPrivateKeyRow:row]) {
+        return;
+    }
+
     switch (row) {
         case VLCNetworkServerLoginIndexServer:
             self.loginInformation.address = string;
@@ -139,7 +174,7 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
             self.loginInformation.password = string;
             break;
         default: {
-            NSUInteger additionalFieldRow = row-VLCNetworkServerLoginIndexFieldCount;
+            NSUInteger additionalFieldRow = [self additionalFieldRowForRow:row];
             NSArray <VLCNetworkServerLoginInformationField *> *additionalFields = self.loginInformation.additionalFields;
             if (additionalFieldRow < additionalFields.count) {
                 VLCNetworkServerLoginInformationField *field = additionalFields[additionalFieldRow];
@@ -167,7 +202,7 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
 
 - (NSUInteger)numberOfRowsInTableView:(UITableView *)tableView
 {
-    return VLCNetworkServerLoginIndexCount + self.loginInformation.additionalFields.count;
+    return VLCNetworkServerLoginIndexCount + self.loginInformation.additionalFields.count + (self.showsPrivateKeyRow ? 1 : 0);
 }
 
 - (NSString *)cellIdentifierForRow:(NSUInteger)row
@@ -181,8 +216,7 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
         default:
             break;
     }
-    NSUInteger additionalFieldsCount = self.loginInformation.additionalFields.count;
-    NSUInteger buttonRowIndex = row-additionalFieldsCount;
+    NSUInteger buttonRowIndex = [self buttonRowIndexForRow:row];
     if (buttonRowIndex == VLCNetworkServerLoginIndexSave) {
         return kVLCNetworkLoginViewButtonCellIdentifier;
     } else {
@@ -203,6 +237,10 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
 
 - (NSUInteger)willSelectRow:(NSUInteger)row
 {
+    if ([self isPrivateKeyRow:row]) {
+        return row;
+    }
+
     UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:self.sectionIndex]];
     if ([cell isKindOfClass:[VLCNetworkLoginViewFieldCell class]]) {
         [self makeCellFirstResponder:cell];
@@ -213,8 +251,12 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
 }
 - (void)didSelectRow:(NSUInteger)row
 {
-    NSUInteger additionalFieldsCount = self.loginInformation.additionalFields.count;
-    NSUInteger buttonRowIndex = row-additionalFieldsCount;
+    if ([self isPrivateKeyRow:row]) {
+        [self.delegate selectPrivateKeyForLoginDataSource:self];
+        return;
+    }
+
+    NSUInteger buttonRowIndex = [self buttonRowIndexForRow:row];
     if (buttonRowIndex == VLCNetworkServerLoginIndexSave) {
         [self.delegate saveLoginDataSource:self];
     }

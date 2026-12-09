@@ -13,6 +13,9 @@
 #import "VLCNetworkServerLoginInformation+Keychain.h"
 #import <XKKeychain/XKKeychainGenericPasswordItem.h>
 
+/* additional field names carry their protocol, so they cannot clash with it */
+static NSString *const VLCNetworkServerPrivateKeyIdentifier = @"VLCNetworkServerPrivateKey";
+
 @implementation VLCNetworkServerLoginInformation (Keychain)
 
 
@@ -89,6 +92,11 @@
         }
     }
 
+    id privateKeyName = genericAttributes[VLCNetworkServerPrivateKeyIdentifier];
+    if ([privateKeyName isKindOfClass:[NSString class]]) {
+        self.privateKeyName = privateKeyName;
+    }
+
     return YES;
 }
 
@@ -112,17 +120,19 @@
     keychainItem.secret.stringValue = self.password;
 
     NSArray<VLCNetworkServerLoginInformationField *> *fields = self.additionalFields;
-    NSUInteger fieldsCount = fields.count;
-    if (fieldsCount) {
-        NSMutableDictionary *genericAttributes = [NSMutableDictionary dictionaryWithCapacity:fieldsCount];
-        for (VLCNetworkServerLoginInformationField *field in fields) {
-            NSString *textValue = field.textValue;
-            if (textValue) {
-                genericAttributes[field.identifier] = textValue;
-            }
+    NSMutableDictionary *genericAttributes = [NSMutableDictionary dictionaryWithCapacity:fields.count + 1];
+    for (VLCNetworkServerLoginInformationField *field in fields) {
+        NSString *textValue = field.textValue;
+        if (textValue) {
+            genericAttributes[field.identifier] = textValue;
         }
-        keychainItem.generic.dictionaryValue = genericAttributes;
     }
+    if (self.privateKeyName) {
+        genericAttributes[VLCNetworkServerPrivateKeyIdentifier] = self.privateKeyName;
+    }
+    /* always set, so a removed key does not linger in a saved item */
+    keychainItem.generic.dictionaryValue = genericAttributes;
+
     return [keychainItem saveWithError:error];
 }
 

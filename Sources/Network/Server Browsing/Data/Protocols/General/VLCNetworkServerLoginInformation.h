@@ -37,6 +37,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy) NSNumber *port;
 @property (nonatomic, copy) NSString *protocolIdentifier;
 @property (nonatomic, copy) NSArray<VLCNetworkServerLoginInformationField *> *additionalFields;
+/* name of the SSH key imported for this server, SFTP only */
+@property (nonatomic, copy, nullable) NSString *privateKeyName;
 @property (nonatomic, copy) NSDictionary *options;
 @property (nonatomic, retain) VLCMedia *rootMedia;
 

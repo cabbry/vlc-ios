@@ -312,14 +312,17 @@
 "VO_VIDEOPLAYER_TITLE" = "Video Player";
 "VO_VIDEOPLAYER_DOUBLETAP" = "Double tap to show or hide playback controls";
 
-"FIRST_STEPS_ITUNES" = "File Sync";
-"FIRST_STEPS_ITUNES_TITLE" = "Sync With Your Computer";
-"FIRST_STEPS_ITUNES_DETAILS" = "Connect your %@ to use the Finder or iTunes. In the Finder, select the \"Files\" tab and choose VLC to transfer files.";
 "FIRST_STEPS_WIFI_TITLE" = "Share via Wi-Fi";
 "FIRST_STEPS_WIFI_DETAILS" = "Enter the generated URL in your favorite web browser while connected to the same network as your %@.";
 "FIRST_STEPS_CLOUDS" = "Clouds";
 "FIRST_STEPS_CLOUD_TITLE" = "Cloud";
 "FIRST_STEPS_CLOUD_DETAILS" = "Upload your media to a cloud service like Google Drive or Dropbox to remotely download or stream them.";
+"FIRST_STEPS_PHOTOS" = "Photos";
+"FIRST_STEPS_PHOTOS_TITLE" = "Import From Photos";
+"FIRST_STEPS_PHOTOS_DETAILS" = "Tap Photos in the Browse tab to pick videos from your Photos library and copy them into VLC.";
+"FIRST_STEPS_EXTERNAL_FOLDER" = "External Folders";
+"FIRST_STEPS_EXTERNAL_FOLDER_TITLE" = "Add a Folder to Your Library";
+"FIRST_STEPS_EXTERNAL_FOLDER_DETAILS" = "Tap the Add External Folder button in the Video or Audio tab to add a folder from the Files app without copying its media";
 
 "PLEX_CHECK_ACCOUNT" = "Check your Plex account in settings";
 "PLEX_ERROR_ACCOUNT" = "Plex login Error";
@@ -391,6 +394,18 @@
 
 "BONJOUR_FILE_SERVERS" = "BONJOUR File Server";
 "DSM_WORKGROUP" = "Workgroup";
+
+"SFTP_PRIVATE_KEY" = "SSH private key";
+"SFTP_PRIVATE_KEY_PLACEHOLDER" = "SSH private key (optional)";
+"SFTP_PRIVATE_KEY_REPLACE" = "Replace key";
+"SFTP_PRIVATE_KEY_REMOVE" = "Remove key";
+"SFTP_PRIVATE_KEY_IMPORT_FAILED" = "The key could not be imported";
+"SFTP_PRIVATE_KEY_UNREADABLE" = "The selected file could not be read.";
+"SFTP_PRIVATE_KEY_NOT_A_KEY" = "The selected file is not an SSH private key.";
+"SFTP_PRIVATE_KEY_ENCRYPTED" = "Keys protected by a passphrase are not supported. Import a key without a passphrase.";
+"SFTP_PRIVATE_KEY_NO_PUBLIC_KEY" = "The matching public key is missing. Select the private key and its .pub file together.";
+"SFTP_PRIVATE_KEY_STORAGE_FAILED" = "The key could not be stored on this device.";
+"SFTP_PRIVATE_KEY_UNSUPPORTED_TYPE" = "Only RSA keys in the OpenSSH or PEM format are supported.";
 
 "URL_NOT_SUPPORTED" = "The URL can't be opened";
 

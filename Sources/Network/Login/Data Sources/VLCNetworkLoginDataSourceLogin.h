@@ -26,6 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol VLCNetworkLoginDataSourceLoginDelegate <NSObject>
 - (void)saveLoginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource;
 - (void)connectLoginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource;
+- (void)selectPrivateKeyForLoginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource;
 - (void)canConnect:(BOOL)boolValue;
 @end
 
