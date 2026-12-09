@@ -156,6 +156,49 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
     return sharedInstance;
 }
 
++ (NSArray *)debugLoggers
+{
+    NSMutableArray *debugLoggers = [NSMutableArray array];
+#if MEDIA_PLAYBACK_DEBUG
+    VLCConsoleLogger *consoleLogger = [[VLCConsoleLogger alloc] init];
+    consoleLogger.level = kVLCLogLevelDebug;
+    [debugLoggers addObject:consoleLogger];
+#endif
+    if (![[NSUserDefaults standardUserDefaults] boolForKey:kVLCSaveDebugLogs]) {
+        return debugLoggers;
+    }
+
+    NSArray *searchPaths;
+#if TARGET_OS_TV
+    searchPaths = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES);
+#else
+    searchPaths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+#endif
+    NSString *logFilePath = [searchPaths[0] stringByAppendingPathComponent:@"Logs"];
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    if (![fileManager fileExistsAtPath:logFilePath]) {
+        [fileManager createDirectoryAtPath:logFilePath withIntermediateDirectories:YES attributes:nil error:nil];
+    }
+
+    NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
+    [dateFormatter setTimeZone:[NSTimeZone timeZoneWithName:@"UTC"]];
+    [dateFormatter setDateFormat:@"yyyy-MM-dd--HH-mm-ss"];
+    logFilePath = [logFilePath stringByAppendingPathComponent:
+                   [NSString stringWithFormat:@"vlcdebug-%@.log",
+                    [dateFormatter stringFromDate:[NSDate date]]]];
+    APLog(@"logging at '%@'", logFilePath);
+
+    [fileManager createFileAtPath:logFilePath contents:nil attributes:nil];
+    NSFileHandle *fileHandle = [NSFileHandle fileHandleForWritingAtPath:logFilePath];
+    if (fileHandle) {
+        VLCFileLogger *fileLogger = [[VLCFileLogger alloc] initWithFileHandle:fileHandle];
+        fileLogger.level = kVLCLogLevelDebug;
+        [debugLoggers addObject:fileLogger];
+    }
+
+    return debugLoggers;
+}
+
 + (void)migrateToRelativePreampLevel
 {
     if (![VLCMigrationCursor isStepPending:VLCMigrationStepRelativePreampLevel]) {
@@ -454,41 +497,7 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
     }
     _listPlayer.delegate = self;
 
-    NSMutableArray *debugLoggers = [NSMutableArray array];
-#if MEDIA_PLAYBACK_DEBUG
-    VLCConsoleLogger *consoleLogger = [[VLCConsoleLogger alloc] init];
-    consoleLogger.level = kVLCLogLevelDebug;
-    [debugLoggers addObject:consoleLogger];
-#endif
-    BOOL saveDebugLogs = [userDefaults boolForKey:kVLCSaveDebugLogs];
-    if (saveDebugLogs) {
-        NSArray *searchPaths;
-#if TARGET_OS_TV
-        searchPaths = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES);
-#else
-        searchPaths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
-#endif
-        NSString* logFilePath = [searchPaths[0] stringByAppendingPathComponent:@"Logs"];
-        NSFileManager *fileManager = [NSFileManager defaultManager];
-        ret = [fileManager fileExistsAtPath:logFilePath];
-        if (!ret) {
-            [fileManager createDirectoryAtPath:logFilePath withIntermediateDirectories:YES attributes:nil error:nil];
-        }
-        NSDate *date = [NSDate date];
-        NSDateFormatter *dateFormatter=[[NSDateFormatter alloc] init];
-        [dateFormatter setTimeZone:[NSTimeZone timeZoneWithName:@"UTC"]];
-        [dateFormatter setDateFormat:@"yyyy-MM-dd--HH-mm-ss"];
-        logFilePath = [logFilePath stringByAppendingPathComponent:[NSString stringWithFormat: @"vlcdebug-%@.log", [dateFormatter stringFromDate:date]]];
-        APLog(@"logging at '%@'", logFilePath);
-        [fileManager createFileAtPath:logFilePath contents:nil attributes:nil];
-        NSFileHandle *fileHandle = [NSFileHandle fileHandleForWritingAtPath:logFilePath];
-        if (fileHandle) {
-            VLCFileLogger *fileLogger = [[VLCFileLogger alloc] initWithFileHandle:fileHandle];
-            fileLogger.level = kVLCLogLevelDebug;
-            [debugLoggers addObject:fileLogger];
-        }
-    }
-    [_listPlayer.mediaPlayer.libraryInstance setLoggers:debugLoggers];
+    [_listPlayer.mediaPlayer.libraryInstance setLoggers:[VLCPlaybackService debugLoggers]];
 
 #if !TARGET_OS_WATCH
     /// watchOS doesn't need an adjust filter since it doesn't support video playback.
