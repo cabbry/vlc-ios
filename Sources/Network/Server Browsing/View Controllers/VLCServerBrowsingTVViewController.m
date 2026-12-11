@@ -25,6 +25,7 @@
 {
     UIActivityIndicatorView *_activityIndicator;
     VLCFavoriteService *_favoriteService;
+    BOOL _reloadingAutomatically;
 }
 @property (nonatomic) VLCServerBrowsingController *browsingController;
 @property (nonatomic) NSArray<id <VLCNetworkServerBrowserItem>> *items;
@@ -88,7 +89,7 @@
     [_activityIndicator startAnimating];
     [self.view addSubview:_activityIndicator];
     
-    UILongPressGestureRecognizer *recognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(startFavMode)];
+    UILongPressGestureRecognizer *recognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(startFavMode:)];
     recognizer.allowedPressTypes = @[@(UIPressTypeSelect)];
     recognizer.minimumPressDuration = 1.0;
     [self.view addGestureRecognizer:recognizer];
@@ -109,7 +110,7 @@
 {
     [super viewDidAppear:animated];
     [self.serverBrowser update];
-    [self configureVisibleCells];
+    [self configureVisibleCellsOfMedia:nil];
 }
 
 - (void)configureCell:(UICollectionViewCell *)cell withItem:(id<VLCNetworkServerBrowserItem>)item
@@ -124,12 +125,19 @@
     }
 }
 
-- (void)configureVisibleCells
+// a nil media configures all the visible cells
+- (void)configureVisibleCellsOfMedia:(VLCMLMedia *)media
 {
+    MediaLibraryService *medialibrary = [VLCAppCoordinator sharedInstance].mediaLibraryService;
     for (NSIndexPath *indexPath in self.collectionView.indexPathsForVisibleItems) {
-        if (indexPath.row < self.items.count) {
-            [self configureCell:[self.collectionView cellForItemAtIndexPath:indexPath] withItem:self.items[indexPath.row]];
+        if (indexPath.row >= self.items.count) {
+            continue;
         }
+        id<VLCNetworkServerBrowserItem> item = self.items[indexPath.row];
+        if (media && [medialibrary fetchMediaWith:item.URL].identifier != media.identifier) {
+            continue;
+        }
+        [self configureCell:[self.collectionView cellForItemAtIndexPath:indexPath] withItem:item];
     }
 }
 
@@ -145,7 +153,7 @@
     }
     // the library generates the thumbnail of a media during its first playback, often after it ends
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self configureVisibleCells];
+        [self configureVisibleCellsOfMedia:media];
     });
 }
 
@@ -161,8 +169,13 @@
 }
 
 #pragma mark - Trigger Favorite Mode
-- (void)startFavMode
+- (void)startFavMode:(UILongPressGestureRecognizer *)recognizer
 {
+    // a long press calls its action again when it changes and ends
+    if (recognizer.state != UIGestureRecognizerStateBegan) {
+        return;
+    }
+
     NSIndexPath *indexPath = [self focusedIndexPath];
     if (!indexPath || indexPath.row >= self.items.count) {
         return;
@@ -244,6 +257,7 @@
     if (self.viewIfLoaded.window == nil || [self.serverBrowser isKindOfClass:[VLCNetworkServerSearchBrowser class]]) {
         return;
     }
+    _reloadingAutomatically = YES;
     [self reloadData];
 }
 
@@ -267,6 +281,7 @@
                                dataSourceUpdate:^{
         self.items = newItems;
     } completion:nil];
+    _reloadingAutomatically = NO;
     [self->_activityIndicator stopAnimating];
     if (self.items.count == 0) {
         self.nothingFoundLabel.hidden = NO;
@@ -280,9 +295,13 @@
 
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error {
 
-    [self vlc_showAlertWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
-                         message:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
-                     buttonTitle:NSLocalizedString(@"BUTTON_OK", nil)];
+    // keep the listing shown without an alert when reloading on return to the app
+    if (!_reloadingAutomatically) {
+        [self vlc_showAlertWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
+                             message:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
+                         buttonTitle:NSLocalizedString(@"BUTTON_OK", nil)];
+    }
+    _reloadingAutomatically = NO;
 
     [_activityIndicator stopAnimating];
 }
