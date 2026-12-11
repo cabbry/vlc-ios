@@ -162,11 +162,6 @@
 }
 
 #if TARGET_OS_TV
-- (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withItem:(id<VLCNetworkServerBrowserItem>)item
-{
-    [self configureProgressOfCell:cell withMedia:item.isContainer ? nil : [_medialibraryService fetchMediaWith:item.URL]];
-}
-
 - (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withMedia:(VLCMLMedia *)media
 {
     BOOL continuePlayback = [[NSUserDefaults standardUserDefaults] boolForKey:KVLCContinuePlaybackWhereLeftOff];

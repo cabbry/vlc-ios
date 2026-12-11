@@ -21,7 +21,7 @@
 #import "VLCFavoriteService.h"
 #import "VLCAppCoordinator.h"
 
-@interface VLCServerBrowsingTVViewController ()
+@interface VLCServerBrowsingTVViewController () <MediaLibraryObserver>
 {
     UIActivityIndicatorView *_activityIndicator;
     VLCFavoriteService *_favoriteService;
@@ -43,6 +43,7 @@
 
         _browsingController = [[VLCServerBrowsingController alloc] initWithViewController:self serverBrowser:serverBrowser];
         _favoriteService = [[VLCAppCoordinator sharedInstance] favoriteService];
+        [[VLCAppCoordinator sharedInstance].mediaLibraryService addObserver:self];
         
         self.title = serverBrowser.title;
     }
@@ -108,13 +109,33 @@
 {
     [super viewDidAppear:animated];
     [self.serverBrowser update];
+    [self configureVisibleCells];
+}
 
+- (void)configureVisibleCells
+{
     for (NSIndexPath *indexPath in self.collectionView.indexPathsForVisibleItems) {
         UICollectionViewCell *cell = [self.collectionView cellForItemAtIndexPath:indexPath];
         if (indexPath.row < self.items.count && [cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
-            [self.browsingController configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withItem:self.items[indexPath.row]];
+            [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:self.items[indexPath.row]];
         }
     }
+}
+
+#pragma mark - MediaLibraryObserver
+
+- (void)medialibrary:(MediaLibraryService *)medialibrary
+      thumbnailReady:(VLCMLMedia *)media
+                type:(VLCMLThumbnailSizeType)type
+             success:(BOOL)success
+{
+    if (!success || type != VLCMLThumbnailSizeTypeThumbnail) {
+        return;
+    }
+    // the library generates the thumbnail of a media during its first playback, often after it ends
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self configureVisibleCells];
+    });
 }
 
 - (void)setSubdirectoryBrowserClass:(Class)subdirectoryBrowserClass
