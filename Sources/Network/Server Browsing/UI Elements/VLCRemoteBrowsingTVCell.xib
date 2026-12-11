@@ -36,13 +36,6 @@
                             <constraint firstAttribute="width" secondItem="tHQ-sR-zn4" secondAttribute="height" multiplier="1:1" id="f9I-1N-eD2"/>
                         </constraints>
                     </imageView>
-                    <progressView contentMode="scaleAspectFit" verticalHuggingPriority="750" progressViewStyle="bar" translatesAutoresizingMaskIntoConstraints="NO" id="pqN-nv-I6Z">
-                        <rect key="frame" x="64" y="210" width="180" height="4.5"/>
-                        <color key="tintColor" systemColor="systemOrangeColor"/>
-                        <constraints>
-                            <constraint firstAttribute="height" constant="4.5" id="ZPK-1X-XhR"/>
-                        </constraints>
-                    </progressView>
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="NEW" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="CA8-hB-zq3">
                         <rect key="frame" x="216" y="219" width="28" height="15"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
@@ -72,22 +65,19 @@
                 <constraint firstAttribute="trailing" secondItem="h3U-B3-AOa" secondAttribute="trailing" constant="8" id="Ge1-kn-QhB"/>
                 <constraint firstItem="I51-60-pwl" firstAttribute="leading" secondItem="Q7n-Zw-Frg" secondAttribute="leading" constant="8" id="H8p-nC-etm"/>
                 <constraint firstItem="h3U-B3-AOa" firstAttribute="centerX" secondItem="Q7n-Zw-Frg" secondAttribute="centerX" id="Ju6-jJ-msL"/>
-                <constraint firstItem="pqN-nv-I6Z" firstAttribute="leading" secondItem="tHQ-sR-zn4" secondAttribute="leading" id="LQ7-81-4eb"/>
                 <constraint firstItem="h3U-B3-AOa" firstAttribute="top" secondItem="tHQ-sR-zn4" secondAttribute="bottom" priority="750" constant="50" id="LuX-cK-Eln"/>
                 <constraint firstItem="h3U-B3-AOa" firstAttribute="centerY" secondItem="Q7n-Zw-Frg" secondAttribute="centerY" priority="250" constant="67" id="MFX-5P-qst"/>
                 <constraint firstItem="I51-60-pwl" firstAttribute="centerX" secondItem="Q7n-Zw-Frg" secondAttribute="centerX" id="Oor-FV-rN3"/>
                 <constraint firstItem="I51-60-pwl" firstAttribute="top" secondItem="h3U-B3-AOa" secondAttribute="bottom" priority="750" id="UJB-cg-tjo"/>
                 <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="I51-60-pwl" secondAttribute="bottom" id="UxF-cz-tVA"/>
-                <constraint firstItem="pqN-nv-I6Z" firstAttribute="trailing" secondItem="tHQ-sR-zn4" secondAttribute="trailing" id="Vz4-2n-hET"/>
                 <constraint firstItem="I51-60-pwl" firstAttribute="centerX" secondItem="Q7n-Zw-Frg" secondAttribute="centerX" id="b1v-nG-XoP"/>
-                <constraint firstItem="pqN-nv-I6Z" firstAttribute="top" secondItem="bIV-pt-zuA" secondAttribute="bottom" constant="3" id="cfx-Or-frm"/>
+                <constraint firstItem="tHQ-sR-zn4" firstAttribute="bottom" secondItem="bIV-pt-zuA" secondAttribute="bottom" constant="3" id="cfx-Or-frm"/>
                 <constraint firstItem="tHQ-sR-zn4" firstAttribute="centerX" secondItem="Q7n-Zw-Frg" secondAttribute="centerX" id="chF-tu-ma8"/>
                 <constraint firstAttribute="trailing" secondItem="I51-60-pwl" secondAttribute="trailing" constant="8" id="ftZ-YD-4bt"/>
-                <constraint firstItem="h3U-B3-AOa" firstAttribute="top" secondItem="pqN-nv-I6Z" secondAttribute="bottom" constant="25" id="oeT-xW-BwE"/>
+                <constraint firstItem="h3U-B3-AOa" firstAttribute="top" secondItem="tHQ-sR-zn4" secondAttribute="bottom" constant="29.5" id="oeT-xW-BwE"/>
                 <constraint firstItem="h3U-B3-AOa" firstAttribute="leading" secondItem="Q7n-Zw-Frg" secondAttribute="leading" constant="8" id="p8s-T6-E5f"/>
                 <constraint firstItem="bIV-pt-zuA" firstAttribute="leading" secondItem="Q7n-Zw-Frg" secondAttribute="leading" constant="67" id="sID-kx-XmB"/>
                 <constraint firstAttribute="trailing" secondItem="WDU-Ht-4LP" secondAttribute="trailing" constant="67" id="szx-eN-QJ5"/>
-                <constraint firstItem="pqN-nv-I6Z" firstAttribute="top" secondItem="tHQ-sR-zn4" secondAttribute="bottom" id="z32-8j-xaI"/>
                 <constraint firstItem="WDU-Ht-4LP" firstAttribute="top" secondItem="bIV-pt-zuA" secondAttribute="top" id="z8G-QG-Drm"/>
             </constraints>
             <size key="customSize" width="314" height="270"/>
@@ -95,7 +85,6 @@
                 <outlet property="checkBoxImageView" destination="WDU-Ht-4LP" id="pch-yN-DB7"/>
                 <outlet property="favorite" destination="bIV-pt-zuA" id="ewG-y7-KSO"/>
                 <outlet property="mediaNewLabel" destination="CA8-hB-zq3" id="8Fn-uu-SrU"/>
-                <outlet property="progressView" destination="pqN-nv-I6Z" id="i3w-aC-dh8"/>
                 <outlet property="subtitleLabel" destination="I51-60-pwl" id="QAu-qM-AqE"/>
                 <outlet property="thumbnailImageView" destination="tHQ-sR-zn4" id="Lfb-zG-339"/>
                 <outlet property="titleLabel" destination="h3U-B3-AOa" id="skp-ZA-fQ8"/>
