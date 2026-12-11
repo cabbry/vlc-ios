@@ -12,8 +12,11 @@
 
 #import "VLCRemoteBrowsingTVCell.h"
 #import "VLC-Swift.h"
+#import "UIImage+PaddedImage.h"
 
 NSString *const VLCRemoteBrowsingTVCellIdentifier = @"VLCRemoteBrowsingTVCell";
+// side of the thumbnail image view in VLCRemoteBrowsingTVCell.xib
+static const CGFloat kVLCRemoteBrowsingTVCellThumbnailSide = 180.;
 
 @interface VLCRemoteBrowsingTVCell ()
 {
@@ -31,6 +34,11 @@ static const CGFloat kVLCRemoteBrowsingTVCellProgressHeight = 6.;
 @implementation VLCRemoteBrowsingTVCell
 
 @synthesize thumbnailURL = _thumbnailURL, isDirectory = _isDirectory, couldBeAudioOnlyMedia = _couldBeAudioOnlyMedia;
+
++ (UIImage *)thumbnailImageForSymbol:(NSString *)symbol
+{
+    return [UIImage paddedImageForSymbol:symbol ofSize:CGSizeMake(kVLCRemoteBrowsingTVCellThumbnailSide, kVLCRemoteBrowsingTVCellThumbnailSide)];
+}
 
 - (void)awakeFromNib
 {
