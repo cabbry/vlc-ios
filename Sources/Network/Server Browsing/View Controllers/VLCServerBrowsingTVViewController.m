@@ -112,12 +112,23 @@
     [self configureVisibleCells];
 }
 
+- (void)configureCell:(UICollectionViewCell *)cell withItem:(id<VLCNetworkServerBrowserItem>)item
+{
+    if ([cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
+        [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:item];
+    }
+
+    // on tvOS, isFavorable shows the heart of favorited items, unlike the iOS meaning set above
+    if ([cell isKindOfClass:[VLCRemoteBrowsingTVCell class]]) {
+        ((VLCRemoteBrowsingTVCell *)cell).isFavorable = [_favoriteService isFavoriteURL:item.URL];
+    }
+}
+
 - (void)configureVisibleCells
 {
     for (NSIndexPath *indexPath in self.collectionView.indexPathsForVisibleItems) {
-        UICollectionViewCell *cell = [self.collectionView cellForItemAtIndexPath:indexPath];
-        if (indexPath.row < self.items.count && [cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
-            [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:self.items[indexPath.row]];
+        if (indexPath.row < self.items.count) {
+            [self configureCell:[self.collectionView cellForItemAtIndexPath:indexPath] withItem:self.items[indexPath.row]];
         }
     }
 }
@@ -309,17 +320,7 @@
     NSArray *items = self.items;
     NSInteger row = indexPath.row;
     if (row < items.count) {
-        id<VLCNetworkServerBrowserItem> item = items[row];
-
-        if ([cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
-            [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:item];
-        }
-        
-        BOOL isFavorited = [_favoriteService isFavoriteURL:item.URL];
-
-        if ([cell isKindOfClass:[VLCRemoteBrowsingTVCell class]]) {
-              ((VLCRemoteBrowsingTVCell *)cell).isFavorable = isFavorited;
-        }
+        [self configureCell:cell withItem:items[row]];
     }
 
     if (row == collectionView.indexPathsForVisibleItems.lastObject.row) {
