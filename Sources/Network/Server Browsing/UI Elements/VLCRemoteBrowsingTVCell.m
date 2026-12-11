@@ -22,6 +22,7 @@ static const CGFloat kVLCRemoteBrowsingTVCellThumbnailSide = 180.;
 {
     UIView *_progressTrackView;
     UIView *_progressFillView;
+    NSLayoutConstraint *_progressFillWidthConstraint;
     float _mediaProgress;
 }
 @property (nonatomic) IBOutlet NSLayoutConstraint *aspectRationConstraint;
@@ -51,36 +52,29 @@ static const CGFloat kVLCRemoteBrowsingTVCellProgressHeight = 6.;
 
     // in the overlay of the thumbnail, so that the bar follows the focus effect
     _progressTrackView = [[UIView alloc] init];
+    _progressTrackView.translatesAutoresizingMaskIntoConstraints = NO;
     _progressTrackView.backgroundColor = [UIColor colorWithWhite:.5 alpha:.5];
     _progressTrackView.layer.cornerRadius = kVLCRemoteBrowsingTVCellProgressHeight / 2.;
     _progressTrackView.clipsToBounds = YES;
     _progressTrackView.hidden = YES;
     _progressFillView = [[UIView alloc] init];
+    _progressFillView.translatesAutoresizingMaskIntoConstraints = NO;
     _progressFillView.backgroundColor = PresentationTheme.current.colors.orangeUI;
     [_progressTrackView addSubview:_progressFillView];
-    [_thumbnailImageView.overlayContentView addSubview:_progressTrackView];
+    UIView *overlayView = _thumbnailImageView.overlayContentView;
+    [overlayView addSubview:_progressTrackView];
+    [NSLayoutConstraint activateConstraints:@[
+        [_progressTrackView.leadingAnchor constraintEqualToAnchor:overlayView.leadingAnchor constant:kVLCRemoteBrowsingTVCellProgressInset],
+        [_progressTrackView.trailingAnchor constraintEqualToAnchor:overlayView.trailingAnchor constant:-kVLCRemoteBrowsingTVCellProgressInset],
+        [_progressTrackView.bottomAnchor constraintEqualToAnchor:overlayView.bottomAnchor constant:-kVLCRemoteBrowsingTVCellProgressInset],
+        [_progressTrackView.heightAnchor constraintEqualToConstant:kVLCRemoteBrowsingTVCellProgressHeight],
+        [_progressFillView.leadingAnchor constraintEqualToAnchor:_progressTrackView.leadingAnchor],
+        [_progressFillView.topAnchor constraintEqualToAnchor:_progressTrackView.topAnchor],
+        [_progressFillView.bottomAnchor constraintEqualToAnchor:_progressTrackView.bottomAnchor],
+    ]];
+    [self setMediaProgress:0.];
 
     [self prepareForReuse];
-}
-
-- (void)layoutSubviews
-{
-    [super layoutSubviews];
-    [self.contentView layoutIfNeeded];
-
-    CGRect bounds = _thumbnailImageView.bounds;
-    CGRect trackFrame = CGRectMake(kVLCRemoteBrowsingTVCellProgressInset,
-                                   CGRectGetMaxY(bounds) - kVLCRemoteBrowsingTVCellProgressInset - kVLCRemoteBrowsingTVCellProgressHeight,
-                                   MAX(CGRectGetWidth(bounds) - 2. * kVLCRemoteBrowsingTVCellProgressInset, 0.),
-                                   kVLCRemoteBrowsingTVCellProgressHeight);
-    _progressTrackView.frame = trackFrame;
-
-    CGFloat fillWidth = trackFrame.size.width * MIN(MAX(_mediaProgress, 0.f), 1.f);
-    BOOL rightToLeft = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
-    _progressFillView.frame = CGRectMake(rightToLeft ? trackFrame.size.width - fillWidth : 0.,
-                                         0.,
-                                         fillWidth,
-                                         trackFrame.size.height);
 }
 
 - (void)prepareForReuse
@@ -123,7 +117,10 @@ static const CGFloat kVLCRemoteBrowsingTVCellProgressHeight = 6.;
 -(void)setMediaProgress:(float)progress
 {
     _mediaProgress = progress;
-    [self setNeedsLayout];
+    _progressFillWidthConstraint.active = NO;
+    _progressFillWidthConstraint = [_progressFillView.widthAnchor constraintEqualToAnchor:_progressTrackView.widthAnchor
+                                                                       multiplier:MIN(MAX(progress, 0.f), 1.f)];
+    _progressFillWidthConstraint.active = YES;
 }
 
 -(void)setMediaIsNew:(BOOL)mediaIsNew

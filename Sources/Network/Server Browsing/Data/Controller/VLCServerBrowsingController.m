@@ -23,6 +23,7 @@
 #import "VLCFullscreenMovieTVViewController.h"
 #import "VLCAppCoordinator.h"
 #import "VLCMLMedia+isWatched.h"
+#import "VLCMLMedia+Podcast.h"
 #else
 #import "VLCNetworkListCell.h"
 #endif
@@ -165,8 +166,10 @@
 - (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withMedia:(VLCMLMedia *)media
 {
     BOOL continuePlayback = [[NSUserDefaults standardUserDefaults] boolForKey:KVLCContinuePlaybackWhereLeftOff];
+    // the media that _recoverLastPlaybackState of VLCPlaybackService resumes on tvOS
+    BOOL resumable = media.nbSubscriptions > 0 || (continuePlayback && (media.type != VLCMLMediaTypeAudio || [media isPodcast]));
     cell.mediaProgress = media.progress;
-    cell.progressViewHidden = !continuePlayback || media.progress <= 0. || [media isWatched];
+    cell.progressViewHidden = !resumable || media.progress <= 0. || [media isWatched];
 }
 #endif
 
