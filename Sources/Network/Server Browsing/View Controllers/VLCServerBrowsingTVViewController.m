@@ -20,7 +20,7 @@
 #import "VLCFavoriteService.h"
 #import "VLCAppCoordinator.h"
 
-@interface VLCServerBrowsingTVViewController ()
+@interface VLCServerBrowsingTVViewController () <MediaLibraryObserver>
 {
     UIActivityIndicatorView *_activityIndicator;
     VLCFavoriteService *_favoriteService;
@@ -45,6 +45,7 @@
 
         _browsingController = [[VLCServerBrowsingController alloc] initWithViewController:self serverBrowser:serverBrowser];
         _favoriteService = [[VLCAppCoordinator sharedInstance] favoriteService];
+        [[VLCAppCoordinator sharedInstance].mediaLibraryService addObserver:self];
         
         self.title = serverBrowser.title;
     }
@@ -106,6 +107,55 @@
 {
     [super viewDidAppear:animated];
     [self.serverBrowser update];
+    [self configureVisibleCellsWithURL:nil];
+}
+
+- (void)configureCell:(UICollectionViewCell *)cell withItem:(id<VLCNetworkServerBrowserItem>)item
+{
+    if ([cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
+        [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:item];
+    }
+
+    // on tvOS, isFavorable shows the heart of favorited items, unlike the iOS meaning set above
+    if ([cell isKindOfClass:[VLCRemoteBrowsingTVCell class]]) {
+        ((VLCRemoteBrowsingTVCell *)cell).isFavorable = [_favoriteService isFavoriteURL:item.URL];
+    }
+}
+
+// a nil URL configures all the visible cells
+- (void)configureVisibleCellsWithURL:(nullable NSURL *)url
+{
+    NSString *decodedURL = url.absoluteString.stringByRemovingPercentEncoding;
+    for (NSIndexPath *indexPath in self.collectionView.indexPathsForVisibleItems) {
+        if (indexPath.row >= self.items.count) {
+            continue;
+        }
+        id<VLCNetworkServerBrowserItem> item = self.items[indexPath.row];
+        if (url && ![item.URL.absoluteString.stringByRemovingPercentEncoding isEqualToString:decodedURL]) {
+            continue;
+        }
+        [self configureCell:[self.collectionView cellForItemAtIndexPath:indexPath] withItem:item];
+    }
+}
+
+#pragma mark - MediaLibraryObserver
+
+- (void)medialibrary:(MediaLibraryService *)medialibrary
+      thumbnailReady:(VLCMLMedia *)media
+                type:(VLCMLThumbnailSizeType)type
+             success:(BOOL)success
+{
+    if (!success || type != VLCMLThumbnailSizeTypeThumbnail) {
+        return;
+    }
+    NSURL *url = media.mainFile.mrl;
+    if (!url) {
+        return;
+    }
+    // the library generates the thumbnail of a media during its first playback, often after it ends
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self configureVisibleCellsWithURL:url];
+    });
 }
 
 - (void)setSubdirectoryBrowserClass:(Class)subdirectoryBrowserClass
@@ -249,17 +299,7 @@
     NSArray *items = self.items;
     NSInteger row = indexPath.row;
     if (row < items.count) {
-        id<VLCNetworkServerBrowserItem> item = items[row];
-
-        if ([cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
-            [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:item];
-        }
-        
-        BOOL isFavorited = [_favoriteService isFavoriteURL:item.URL];
-
-        if ([cell isKindOfClass:[VLCRemoteBrowsingTVCell class]]) {
-              ((VLCRemoteBrowsingTVCell *)cell).isFavorable = isFavorited;
-        }
+        [self configureCell:cell withItem:items[row]];
     }
 
     if (row == collectionView.indexPathsForVisibleItems.lastObject.row) {
