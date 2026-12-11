@@ -20,7 +20,7 @@
 #import "VLCFavoriteService.h"
 #import "VLCAppCoordinator.h"
 
-@interface VLCServerBrowsingTVViewController ()
+@interface VLCServerBrowsingTVViewController () <MediaLibraryObserver>
 {
     UIActivityIndicatorView *_activityIndicator;
     VLCFavoriteService *_favoriteService;
@@ -45,6 +45,7 @@
 
         _browsingController = [[VLCServerBrowsingController alloc] initWithViewController:self serverBrowser:serverBrowser];
         _favoriteService = [[VLCAppCoordinator sharedInstance] favoriteService];
+        [[VLCAppCoordinator sharedInstance].mediaLibraryService addObserver:self];
         
         self.title = serverBrowser.title;
     }
@@ -106,6 +107,44 @@
 {
     [super viewDidAppear:animated];
     [self.serverBrowser update];
+    [self configureVisibleCells];
+}
+
+- (void)configureCell:(UICollectionViewCell *)cell withItem:(id<VLCNetworkServerBrowserItem>)item
+{
+    if ([cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
+        [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:item];
+    }
+
+    // on tvOS, isFavorable shows the heart of favorited items, unlike the iOS meaning set above
+    if ([cell isKindOfClass:[VLCRemoteBrowsingTVCell class]]) {
+        ((VLCRemoteBrowsingTVCell *)cell).isFavorable = [_favoriteService isFavoriteURL:item.URL];
+    }
+}
+
+- (void)configureVisibleCells
+{
+    for (NSIndexPath *indexPath in self.collectionView.indexPathsForVisibleItems) {
+        if (indexPath.row < self.items.count) {
+            [self configureCell:[self.collectionView cellForItemAtIndexPath:indexPath] withItem:self.items[indexPath.row]];
+        }
+    }
+}
+
+#pragma mark - MediaLibraryObserver
+
+- (void)medialibrary:(MediaLibraryService *)medialibrary
+      thumbnailReady:(VLCMLMedia *)media
+                type:(VLCMLThumbnailSizeType)type
+             success:(BOOL)success
+{
+    if (!success || type != VLCMLThumbnailSizeTypeThumbnail) {
+        return;
+    }
+    // the library generates the thumbnail of a media during its first playback, often after it ends
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self configureVisibleCells];
+    });
 }
 
 - (void)setSubdirectoryBrowserClass:(Class)subdirectoryBrowserClass
@@ -249,17 +288,7 @@
     NSArray *items = self.items;
     NSInteger row = indexPath.row;
     if (row < items.count) {
-        id<VLCNetworkServerBrowserItem> item = items[row];
-
-        if ([cell conformsToProtocol:@protocol(VLCRemoteBrowsingCell)]) {
-            [self.browsingController configureCell:(id<VLCRemoteBrowsingCell>)cell withItem:item];
-        }
-        
-        BOOL isFavorited = [_favoriteService isFavoriteURL:item.URL];
-
-        if ([cell isKindOfClass:[VLCRemoteBrowsingTVCell class]]) {
-              ((VLCRemoteBrowsingTVCell *)cell).isFavorable = isFavorited;
-        }
+        [self configureCell:cell withItem:items[row]];
     }
 
     if (row == collectionView.indexPathsForVisibleItems.lastObject.row) {
