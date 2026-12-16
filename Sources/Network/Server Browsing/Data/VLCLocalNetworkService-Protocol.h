@@ -16,7 +16,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginInformationFieldType) {
     VLCNetworkServerLoginInformationFieldTypeText,
-    VLCNetworkServerLoginInformationFieldTypeNumber
+    VLCNetworkServerLoginInformationFieldTypeNumber,
+    /* the text value names a file the protocol keeps, it is picked rather than typed */
+    VLCNetworkServerLoginInformationFieldTypeFile
 };
 
 @protocol VLCNetworkServerLoginInformationField <NSObject>

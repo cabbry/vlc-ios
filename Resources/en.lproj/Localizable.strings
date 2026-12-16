@@ -396,16 +396,17 @@
 "DSM_WORKGROUP" = "Workgroup";
 
 "SFTP_PRIVATE_KEY" = "SSH private key";
-"SFTP_PRIVATE_KEY_PLACEHOLDER" = "SSH private key (optional)";
+"SFTP_PRIVATE_KEY_OPTIONAL" = "SSH private key (optional)";
 "SFTP_PRIVATE_KEY_REPLACE" = "Replace key";
 "SFTP_PRIVATE_KEY_REMOVE" = "Remove key";
 "SFTP_PRIVATE_KEY_IMPORT_FAILED" = "The key could not be imported";
 "SFTP_PRIVATE_KEY_UNREADABLE" = "The selected file could not be read.";
 "SFTP_PRIVATE_KEY_NOT_A_KEY" = "The selected file is not an SSH private key.";
+"SFTP_PRIVATE_KEY_OPENSSH" = "Keys in the OpenSSH format are not supported yet. Convert the key first with: ssh-keygen -p -m PEM -f <key file>";
+"SFTP_PRIVATE_KEY_UNSUPPORTED" = "Only RSA keys in the PEM format are supported.";
 "SFTP_PRIVATE_KEY_ENCRYPTED" = "Keys protected by a passphrase are not supported. Import a key without a passphrase.";
 "SFTP_PRIVATE_KEY_NO_PUBLIC_KEY" = "The matching public key is missing. Select the private key and its .pub file together.";
 "SFTP_PRIVATE_KEY_STORAGE_FAILED" = "The key could not be stored on this device.";
-"SFTP_PRIVATE_KEY_UNSUPPORTED_TYPE" = "Only RSA keys in the OpenSSH or PEM format are supported.";
 
 "URL_NOT_SUPPORTED" = "The URL can't be opened";
 

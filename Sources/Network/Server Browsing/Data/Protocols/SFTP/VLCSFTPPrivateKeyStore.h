@@ -12,33 +12,42 @@
 
 #import <Foundation/Foundation.h>
 
+@class VLCNetworkServerLoginInformation;
+
 NS_ASSUME_NONNULL_BEGIN
 
 extern NSString *const VLCSFTPPrivateKeyStoreErrorDomain;
+/* identifies the additional field naming the key of an SFTP login */
+extern NSString *const VLCSFTPPrivateKeyFieldIdentifier;
 
 typedef NS_ENUM(NSInteger, VLCSFTPPrivateKeyStoreErrorCode) {
     VLCSFTPPrivateKeyStoreErrorUnreadableFile = 1,
     VLCSFTPPrivateKeyStoreErrorInvalidKey,
+    VLCSFTPPrivateKeyStoreErrorOpenSSHKey,
+    VLCSFTPPrivateKeyStoreErrorUnsupportedKey,
     VLCSFTPPrivateKeyStoreErrorEncryptedKey,
     VLCSFTPPrivateKeyStoreErrorMissingPublicKey,
     VLCSFTPPrivateKeyStoreErrorStorageFailure,
-    VLCSFTPPrivateKeyStoreErrorUnsupportedKeyType,
 };
 
-/* SSH key pairs imported for SFTP, kept on disk as libvlc reads them there */
+/* SSH keys of the SFTP servers, kept on disk as libvlc reads them there */
 @interface VLCSFTPPrivateKeyStore : NSObject
 
 + (instancetype)sharedStore;
 
-/* publicKeyURL may be nil for an OpenSSH key; \return the name to save */
+/* \return the name to put in the login's key field, nil on failure */
 - (nullable NSString *)importPrivateKeyAtURL:(NSURL *)privateKeyURL
                                 publicKeyURL:(nullable NSURL *)publicKeyURL
                                        error:(NSError **)error;
 
-/* \return the path to hand libvlc as sftp-privatekey, nil for no such key */
-- (nullable NSString *)pathForKeyNamed:(nullable NSString *)name;
+/* names the login's key after its server, or deletes it once the login has none */
+- (BOOL)saveKeyOfLogin:(VLCNetworkServerLoginInformation *)login error:(NSError **)error;
+- (void)removeKeyOfLogin:(VLCNetworkServerLoginInformation *)login;
+/* drops the keys imported for logins which were never saved */
+- (void)removeUnsavedKeys;
 
-- (void)removeKeyNamed:(NSString *)name;
+/* \return the path to hand libvlc as sftp-privatekey, nil without a key */
+- (nullable NSString *)pathForKeyOfLogin:(VLCNetworkServerLoginInformation *)login;
 
 @end
 
