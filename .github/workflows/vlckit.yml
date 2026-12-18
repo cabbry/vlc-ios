@@ -12,7 +12,7 @@ on:
     inputs:
       runner:
         description: "Runner label (macos-15 = arm64, macos-15-intel when arm64 capacity is short)"
-        default: macos-15
+        default: macos-15-intel
 
 concurrency:
   group: vlckit-ssh2
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     name: VLCKit iOS arm64 + libssh2 patch
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 355
     env:
       VLCKIT_TAG: 4.0.0-a26
