@@ -1,0 +1,95 @@
+name: VLCKit (libssh2 patch)
+
+# Build PERSO, jamais envoyée chez VideoLAN : VLCKit 4.0.0-a26 pour iPhone
+# (arm64 seulement), avec le patch libssh2 de videolan/vlc!11043 ajouté aux
+# patchs que VLCKit applique déjà à VLC. La CI TestFlight du fork récupère
+# l'artefact et remplace la tranche iPhone du VLCKit officiel.
+
+on:
+  push:
+    branches: [vlckit-ssh2]
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner label (macos-15 = arm64, macos-15-intel when arm64 capacity is short)"
+        default: macos-15
+
+concurrency:
+  group: vlckit-ssh2
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: VLCKit iOS arm64 + libssh2 patch
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 355
+    env:
+      VLCKIT_TAG: 4.0.0-a26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fork
+
+      - name: Select Xcode (dernier STABLE)
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null \
+                    | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then XCODE=/Applications/Xcode.app; fi
+          echo "Xcode sélectionné : $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          df -h "$GITHUB_WORKSPACE"
+          sysctl -n machdep.cpu.core_count hw.memsize
+
+      - name: Clone VLCKit and add the libssh2 patch
+        run: |
+          # git am, dans le script de VLCKit, a besoin d'une identité
+          git config --global user.name "VLCKit CI"
+          git config --global user.email "ci@localhost"
+          git clone --depth 1 --branch "$VLCKIT_TAG" https://code.videolan.org/videolan/VLCKit.git VLCKit
+          cp fork/.github/vlckit/*.patch VLCKit/libvlc/patches/
+          ls VLCKit/libvlc/patches/
+
+      - name: Build libvlc and VLCKit (iPhone arm64, Release)
+        working-directory: VLCKit
+        run: |
+          # appareil arm64 seulement : ni simulateur, ni armv7
+          sed -i '' \
+            -e 's/^FARCH="all"/FARCH="aarch64"/' \
+            -e 's/^BUILD_SIMULATOR=yes/BUILD_SIMULATOR=no/' \
+            -e 's/^BUILD_FRAMEWORK=no/BUILD_FRAMEWORK=yes/' \
+            compileAndBuildVLCKit.sh
+          grep -nE '^(FARCH|BUILD_SIMULATOR|BUILD_FRAMEWORK)=' compileAndBuildVLCKit.sh
+          set -o pipefail
+          ./compileAndBuildVLCKit.sh -r -v 2>&1 | tee "$RUNNER_TEMP/build.log" \
+            | grep --line-buffered -E '^\[|Applying|error:|Error |\*\*\* |BUILD (SUCCEEDED|FAILED)|ARCHIVE (SUCCEEDED|FAILED)'
+
+      - name: Check that libssh2 was built with the patch
+        working-directory: VLCKit
+        run: |
+          SRC=$(find libvlc/vlc -path '*contrib*' -name libgcrypt.c -path '*ssh2*/src/*' | head -1)
+          echo "libssh2 compilé depuis : $SRC"
+          grep -n "_libssh2_openssh_pem_parse" "$SRC"
+          ls -la build/iOS/VLCKit.xcframework
+          plutil -p build/iOS/VLCKit.xcframework/Info.plist
+
+      - name: Package
+        run: |
+          ditto -c -k --keepParent VLCKit/build/iOS/VLCKit.xcframework VLCKit-ios-arm64-ssh2.zip
+          ls -la VLCKit-ios-arm64-ssh2.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VLCKit-ios-arm64-ssh2
+          path: VLCKit-ios-arm64-ssh2.zip
+          compression-level: 0
+          retention-days: 90
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
+          retention-days: 7
