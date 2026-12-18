@@ -246,19 +246,35 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
 - (VLCSFTPPrivateKeyStoreErrorCode)failureForPrivateKey:(NSData *)privateKey publicKey:(NSData *)publicKey
 {
     NSString *privateKeyText = [[NSString alloc] initWithData:privateKey encoding:NSUTF8StringEncoding];
-    if ([privateKeyText containsString:@"-----BEGIN OPENSSH PRIVATE KEY-----"]) {
-        return VLCSFTPPrivateKeyStoreErrorOpenSSHKey;
-    }
-    if (![privateKeyText containsString:@"PRIVATE KEY-----"]) {
+    if (!privateKeyText) {
         return VLCSFTPPrivateKeyStoreErrorInvalidKey;
     }
-    /* the one format the libgcrypt backend of libssh2 reads */
-    if (![privateKeyText containsString:@"-----BEGIN RSA PRIVATE KEY-----"]) {
-        return VLCSFTPPrivateKeyStoreErrorUnsupportedKey;
-    }
-    /* libvlc hands no passphrase to libssh2 */
-    if ([privateKeyText containsString:@"Proc-Type: 4,ENCRYPTED"]) {
-        return VLCSFTPPrivateKeyStoreErrorEncryptedKey;
+    /* fork only: the TestFlight VLCKit carries the libssh2 patch of vlc!11043 */
+    NSRange openSSHHeader = [privateKeyText rangeOfString:@"-----BEGIN OPENSSH PRIVATE KEY-----"];
+    if (openSSHHeader.location != NSNotFound) {
+        NSString *body = [privateKeyText substringFromIndex:NSMaxRange(openSSHHeader)];
+        body = [body componentsSeparatedByString:@"-----END"].firstObject;
+        NSData *container = [[NSData alloc] initWithBase64EncodedString:body
+                                                                options:NSDataBase64DecodingIgnoreUnknownCharacters];
+        /* "openssh-key-v1\0" then the cipher name, "none" when unencrypted */
+        static const char unencrypted[] = "openssh-key-v1\0\0\0\0\4none";
+        NSData *expected = [NSData dataWithBytes:unencrypted length:sizeof(unencrypted) - 1];
+        if (container.length < expected.length
+            || ![[container subdataWithRange:NSMakeRange(0, expected.length)] isEqualToData:expected]) {
+            return VLCSFTPPrivateKeyStoreErrorEncryptedKey;
+        }
+    } else {
+        if (![privateKeyText containsString:@"PRIVATE KEY-----"]) {
+            return VLCSFTPPrivateKeyStoreErrorInvalidKey;
+        }
+        /* the one format the libgcrypt backend of libssh2 reads */
+        if (![privateKeyText containsString:@"-----BEGIN RSA PRIVATE KEY-----"]) {
+            return VLCSFTPPrivateKeyStoreErrorUnsupportedKey;
+        }
+        /* libvlc hands no passphrase to libssh2 */
+        if ([privateKeyText containsString:@"Proc-Type: 4,ENCRYPTED"]) {
+            return VLCSFTPPrivateKeyStoreErrorEncryptedKey;
+        }
     }
 
     NSString *publicKeyText = publicKey ? [[NSString alloc] initWithData:publicKey encoding:NSUTF8StringEncoding] : nil;
