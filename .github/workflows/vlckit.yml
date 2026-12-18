@@ -61,13 +61,15 @@ jobs:
       - name: Build libvlc and VLCKit (iPhone arm64, Release)
         working-directory: VLCKit
         run: |
-          # appareil arm64 seulement : ni simulateur, ni armv7
+          # appareil arm64 seulement : ni simulateur, ni armv7 ; outils
+          # compilés eux aussi avec GNU make 4.4
           sed -i '' \
+            -e 's/^    make$/    ${MAKE:-make}/' \
             -e 's/^FARCH="all"/FARCH="aarch64"/' \
             -e 's/^BUILD_SIMULATOR=yes/BUILD_SIMULATOR=no/' \
             -e 's/^BUILD_FRAMEWORK=no/BUILD_FRAMEWORK=yes/' \
             compileAndBuildVLCKit.sh
-          grep -nE '^(FARCH|BUILD_SIMULATOR|BUILD_FRAMEWORK)=' compileAndBuildVLCKit.sh
+          grep -nE '^(FARCH|BUILD_SIMULATOR|BUILD_FRAMEWORK)=|MAKE:-make' compileAndBuildVLCKit.sh
           set -o pipefail
           ./compileAndBuildVLCKit.sh -r -v 2>&1 | tee "$RUNNER_TEMP/build.log" \
             | grep --line-buffered -E '^\[|Applying|error:|Error |\*\*\* |BUILD (SUCCEEDED|FAILED)|ARCHIVE (SUCCEEDED|FAILED)'
