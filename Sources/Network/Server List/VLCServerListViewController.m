@@ -29,7 +29,6 @@
 #import "VLCNetworkServerLoginInformation+Keychain.h"
 
 #import "VLCNetworkServerBrowserVLCMedia.h"
-#import "VLCNetworkServerBrowserVLCMedia+SFTP.h"
 
 #import "VLCLocalNetworkServiceBrowserUPnP.h"
 #import "VLCLocalNetworkServiceBrowserPlex.h"
@@ -210,9 +209,6 @@ static CGFloat const kVLCBrowseSectionSpacing = 16.0;
     [notificationCenter addObserver:self selector:@selector(contentSizeDidChange) name:UIContentSizeCategoryDidChangeNotification object:nil];
     [notificationCenter addObserver:self selector:@selector(favoritesDidChange) name:VLCFavoriteServiceContentDidChange object:nil];
     [notificationCenter addObserver:self selector:@selector(favoritesDidChange) name:VLCSavedServerListDidChange object:nil];
-
-    /* SFTP servers are not discovered, so no service browser registers their login template */
-    [VLCNetworkServerBrowserVLCMedia registerSFTPLoginInformation];
 
     _browserClasses = @[
         [VLCLocalNetworkServiceBrowserUPnP class],

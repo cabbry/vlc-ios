@@ -43,8 +43,8 @@ typedef NS_ENUM(NSInteger, VLCSFTPPrivateKeyStoreErrorCode) {
 /* names the login's key after its server, or deletes it once the login has none */
 - (BOOL)saveKeyOfLogin:(VLCNetworkServerLoginInformation *)login error:(NSError **)error;
 - (void)removeKeyOfLogin:(VLCNetworkServerLoginInformation *)login;
-/* drops the keys imported for logins which were never saved */
-- (void)removeUnsavedKeys;
+/* drops those of \a names which were imported but never saved */
+- (void)removeUnsavedKeysNamed:(NSArray<NSString *> *)names;
 
 /* \return the path to hand libvlc as sftp-privatekey, nil without a key */
 - (nullable NSString *)pathForKeyOfLogin:(VLCNetworkServerLoginInformation *)login;

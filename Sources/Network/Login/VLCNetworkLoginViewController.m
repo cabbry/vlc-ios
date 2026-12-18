@@ -40,6 +40,7 @@
 @property (nonatomic) VLCNetworkLoginDataSourceLogin *loginDataSource;
 @property (nonatomic) VLCNetworkLoginDataSourceSavedLogins *savedLoginsDataSource;
 @property (nonatomic) VLCNetworkServerLoginInformationField *privateKeyField;
+@property (nonatomic) NSMutableArray<NSString *> *importedKeyNames;
 @property (nonatomic) BOOL connecting;
 
 @property (nonatomic, weak) IBOutlet UITableView *tableView;
@@ -101,10 +102,22 @@
 {
     [super viewDidDisappear:animated];
 
-    /* a login used for connecting still needs its key, which goes at the next launch */
-    if (self.navigationController.isBeingDismissed && !self.connecting) {
-        [[VLCSFTPPrivateKeyStore sharedStore] removeUnsavedKeys];
+    if (!self.navigationController.isBeingDismissed || self.importedKeyNames.count == 0) {
+        return;
     }
+
+    /* only the keys of this dialog: an earlier login may still browse with its own */
+    NSMutableArray<NSString *> *unusedKeyNames = [self.importedKeyNames mutableCopy];
+    if (self.connecting) {
+        /* the login used for connecting keeps its key, which goes at the next launch */
+        for (VLCNetworkServerLoginInformationField *field in self.loginDataSource.loginInformation.additionalFields) {
+            if ([field.identifier isEqualToString:VLCSFTPPrivateKeyFieldIdentifier] && field.textValue) {
+                [unusedKeyNames removeObject:field.textValue];
+            }
+        }
+    }
+    [[VLCSFTPPrivateKeyStore sharedStore] removeUnsavedKeysNamed:unusedKeyNames];
+    [self.importedKeyNames removeAllObjects];
 }
 
 #pragma mark -
@@ -353,17 +366,24 @@
 {
     NSURL *privateKeyURL = nil;
     NSURL *publicKeyURL = nil;
+    NSUInteger privateKeyCount = 0;
+    NSUInteger publicKeyCount = 0;
     for (NSURL *url in urls) {
         if ([url.pathExtension isEqualToString:@"pub"]) {
             publicKeyURL = url;
+            publicKeyCount++;
         } else {
             privateKeyURL = url;
+            privateKeyCount++;
         }
     }
 
     NSError *error = nil;
     NSString *keyName = nil;
-    if (privateKeyURL) {
+    NSString *failureMessage = nil;
+    if (privateKeyCount > 1 || publicKeyCount > 1) {
+        failureMessage = NSLocalizedString(@"SFTP_PRIVATE_KEY_PICK_ONE_PAIR", nil);
+    } else if (privateKeyURL) {
         keyName = [[VLCSFTPPrivateKeyStore sharedStore] importPrivateKeyAtURL:privateKeyURL
                                                                  publicKeyURL:publicKeyURL
                                                                         error:&error];
@@ -376,11 +396,15 @@
 
     if (!keyName) {
         [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_IMPORT_FAILED", nil)
-                                             errorMessage:error.localizedDescription ?: NSLocalizedString(@"SFTP_PRIVATE_KEY_NOT_A_KEY", nil)
+                                             errorMessage:failureMessage ?: error.localizedDescription ?: NSLocalizedString(@"SFTP_PRIVATE_KEY_NOT_A_KEY", nil)
                                            viewController:self];
         return;
     }
 
+    if (!self.importedKeyNames) {
+        self.importedKeyNames = [NSMutableArray array];
+    }
+    [self.importedKeyNames addObject:keyName];
     self.privateKeyField.textValue = keyName;
     [self.tableView reloadData];
 }

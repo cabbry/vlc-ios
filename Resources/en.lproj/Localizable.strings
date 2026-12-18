@@ -400,6 +400,7 @@
 "SFTP_PRIVATE_KEY_REPLACE" = "Replace key";
 "SFTP_PRIVATE_KEY_REMOVE" = "Remove key";
 "SFTP_PRIVATE_KEY_IMPORT_FAILED" = "The key could not be imported";
+"SFTP_PRIVATE_KEY_PICK_ONE_PAIR" = "Select one private key, and its .pub file along with it.";
 "SFTP_PRIVATE_KEY_UNREADABLE" = "The selected file could not be read.";
 "SFTP_PRIVATE_KEY_NOT_A_KEY" = "The selected file is not an SSH private key.";
 "SFTP_PRIVATE_KEY_OPENSSH" = "Keys in the OpenSSH format are not supported yet. Convert the key first with: ssh-keygen -p -m PEM -f <key file>";

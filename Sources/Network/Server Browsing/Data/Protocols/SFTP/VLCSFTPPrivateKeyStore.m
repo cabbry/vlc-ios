@@ -13,6 +13,8 @@
 #import "VLCSFTPPrivateKeyStore.h"
 #import "VLCNetworkServerLoginInformation.h"
 
+#import <CommonCrypto/CommonDigest.h>
+
 NSString *const VLCSFTPPrivateKeyStoreErrorDomain = @"VLCSFTPPrivateKeyStoreErrorDomain";
 NSString *const VLCSFTPPrivateKeyFieldIdentifier = @"VLCNetworkServerSFTPPrivateKey";
 
@@ -85,6 +87,7 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
     if (self) {
         /* left by a login used without being saved during an earlier run */
         [self removeUnsavedKeys];
+        [self excludeStoreFromBackup];
     }
     return self;
 }
@@ -136,6 +139,8 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
 
     /* an unsaved key moves in, the key of another server is copied */
     BOOL moves = [keyName hasPrefix:VLCSFTPUnsavedKeyPrefix];
+    /* fork only: a key saved before key names carried a hash moves to its new name */
+    moves = moves || (serverKeyName.length == keyName.length + 9 && [serverKeyName hasPrefix:[keyName stringByAppendingString:@"-"]]);
     if (![self copyKeyNamed:keyName toName:serverKeyName removingSource:moves]) {
         if (error) {
             *error = VLCSFTPPrivateKeyStoreError(VLCSFTPPrivateKeyStoreErrorStorageFailure);
@@ -151,13 +156,11 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
     [self removeKeyNamed:VLCSFTPPrivateKeyField(login).textValue];
 }
 
-- (void)removeUnsavedKeys
+- (void)removeUnsavedKeysNamed:(NSArray<NSString *> *)names
 {
-    NSFileManager *fileManager = [NSFileManager defaultManager];
-    NSString *directory = [self storeDirectory];
-    for (NSString *fileName in [fileManager contentsOfDirectoryAtPath:directory error:nil]) {
-        if ([fileName hasPrefix:VLCSFTPUnsavedKeyPrefix]) {
-            [fileManager removeItemAtPath:[directory stringByAppendingPathComponent:fileName] error:nil];
+    for (NSString *name in names) {
+        if ([name hasPrefix:VLCSFTPUnsavedKeyPrefix]) {
+            [self removeKeyNamed:name];
         }
     }
 }
@@ -174,6 +177,24 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
 {
     NSString *libraryDirectory = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject;
     return [libraryDirectory stringByAppendingPathComponent:VLCSFTPPrivateKeyStoreDirectoryName];
+}
+
+/* a backup would carry the keys in clear, without the keychain items naming them */
+- (void)excludeStoreFromBackup
+{
+    NSURL *directoryURL = [NSURL fileURLWithPath:[self storeDirectory] isDirectory:YES];
+    [directoryURL setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
+}
+
+- (void)removeUnsavedKeys
+{
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    NSString *directory = [self storeDirectory];
+    for (NSString *fileName in [fileManager contentsOfDirectoryAtPath:directory error:nil]) {
+        if ([fileName hasPrefix:VLCSFTPUnsavedKeyPrefix]) {
+            [fileManager removeItemAtPath:[directory stringByAppendingPathComponent:fileName] error:nil];
+        }
+    }
 }
 
 /* \return nil for a name which would point out of the store */
@@ -203,7 +224,13 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
     while ([name hasPrefix:@"."]) {
         name = [name substringFromIndex:1];
     }
-    return name.length > 0 ? name : @"server";
+
+    /* the hash keeps apart the servers the readable part mixes up, as "a@b" and "a_b" */
+    const char *serverBytes = server.UTF8String;
+    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(serverBytes, (CC_LONG)strlen(serverBytes), digest);
+    return [NSString stringWithFormat:@"%@-%02x%02x%02x%02x",
+            name.length > 0 ? name : @"server", digest[0], digest[1], digest[2], digest[3]];
 }
 
 - (NSData *)keyDataAtURL:(NSURL *)url
@@ -254,6 +281,7 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
                                          error:nil]) {
         return NO;
     }
+    [self excludeStoreFromBackup];
 
     NSString *path = [self pathForKeyNamed:name];
     NSDictionary *fileAttributes = @{ NSFilePosixPermissions : @(0600),
@@ -269,22 +297,69 @@ static VLCNetworkServerLoginInformationField *VLCSFTPPrivateKeyField(VLCNetworkS
     return YES;
 }
 
-/* replaces whatever key \a destination held */
+/* replaces whatever key \a destination held, which stays in place on failure */
 - (BOOL)copyKeyNamed:(NSString *)source toName:(NSString *)destination removingSource:(BOOL)removingSource
 {
-    NSString *sourcePath = [self pathForKeyNamed:source];
-    NSData *privateKey = sourcePath ? [NSData dataWithContentsOfFile:sourcePath] : nil;
-    NSData *publicKey = sourcePath ? [NSData dataWithContentsOfFile:[sourcePath stringByAppendingPathExtension:VLCSFTPPublicKeyExtension]] : nil;
-    if (!privateKey || !publicKey) {
+    NSString *replacement = source;
+    if (!removingSource) {
+        NSString *sourcePath = [self pathForKeyNamed:source];
+        NSData *privateKey = sourcePath ? [NSData dataWithContentsOfFile:sourcePath] : nil;
+        NSData *publicKey = sourcePath ? [NSData dataWithContentsOfFile:[sourcePath stringByAppendingPathExtension:VLCSFTPPublicKeyExtension]] : nil;
+        replacement = [VLCSFTPUnsavedKeyPrefix stringByAppendingString:[NSUUID UUID].UUIDString];
+        if (!privateKey || !publicKey
+            || ![self writePrivateKey:privateKey publicKey:publicKey name:replacement]) {
+            return NO;
+        }
+    }
+
+    if (![self moveKeyNamed:replacement overKeyNamed:destination]) {
+        if (!removingSource) {
+            [self removeKeyNamed:replacement];
+        }
+        return NO;
+    }
+    return YES;
+}
+
+/* the previous pair of \a destination is set aside, and put back on failure */
+- (BOOL)moveKeyNamed:(NSString *)source overKeyNamed:(NSString *)destination
+{
+    NSString *destinationPath = [self pathForKeyNamed:destination];
+    BOOL hadDestination = destinationPath && [[NSFileManager defaultManager] fileExistsAtPath:destinationPath];
+    NSString *backup = [VLCSFTPUnsavedKeyPrefix stringByAppendingString:[NSUUID UUID].UUIDString];
+    if (hadDestination && ![self renameKeyNamed:destination toName:backup]) {
         return NO;
     }
 
-    [self removeKeyNamed:destination];
-    if (![self writePrivateKey:privateKey publicKey:publicKey name:destination]) {
+    if (![self renameKeyNamed:source toName:destination]) {
+        if (hadDestination) {
+            [self renameKeyNamed:backup toName:destination];
+        }
         return NO;
     }
-    if (removingSource) {
-        [self removeKeyNamed:source];
+    [self removeKeyNamed:backup];
+    return YES;
+}
+
+/* moves both files of a pair, or neither */
+- (BOOL)renameKeyNamed:(NSString *)source toName:(NSString *)name
+{
+    NSString *sourcePath = [self pathForKeyNamed:source];
+    NSString *path = [self pathForKeyNamed:name];
+    if (!sourcePath || !path) {
+        return NO;
+    }
+
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    [self removeKeyNamed:name];
+    if (![fileManager moveItemAtPath:sourcePath toPath:path error:nil]) {
+        return NO;
+    }
+    if (![fileManager moveItemAtPath:[sourcePath stringByAppendingPathExtension:VLCSFTPPublicKeyExtension]
+                              toPath:[path stringByAppendingPathExtension:VLCSFTPPublicKeyExtension]
+                               error:nil]) {
+        [fileManager moveItemAtPath:path toPath:sourcePath error:nil];
+        return NO;
     }
     return YES;
 }
