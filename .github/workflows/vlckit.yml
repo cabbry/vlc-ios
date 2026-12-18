@@ -50,6 +50,14 @@ jobs:
           cp fork/.github/vlckit/*.patch VLCKit/libvlc/patches/
           ls VLCKit/libvlc/patches/
 
+      - name: Install GNU make 4.4
+        run: |
+          # le make de macOS (3.81) passe un jobserver en mode « pipe » que le
+          # ninja de VLC refuse ; GNU make 4.4 utilise une FIFO
+          brew install make
+          echo "MAKE=$(brew --prefix)/bin/gmake" >> "$GITHUB_ENV"
+          "$(brew --prefix)/bin/gmake" --version | head -1
+
       - name: Build libvlc and VLCKit (iPhone arm64, Release)
         working-directory: VLCKit
         run: |
