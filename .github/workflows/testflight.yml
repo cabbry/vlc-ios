@@ -31,6 +31,11 @@ concurrency:
   group: testflight
   cancel-in-progress: false
 
+# actions: read pour récupérer le VLCKit patché, produit par vlckit.yml
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   build-and-upload:
     name: ${{ matrix.platform }} → TestFlight
@@ -105,7 +110,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: SourcePackages
-          key: spm-${{ hashFiles('VLC.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          # suffixe : ce cache peut contenir la tranche iPhone de VLCKit patchée
+          key: spm-${{ hashFiles('VLC.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}-vlckit-ssh2
 
       - name: Install CocoaPods dependencies
         run: |
@@ -118,6 +124,35 @@ jobs:
             -workspace VLC.xcworkspace \
             -scheme "$SCHEME" \
             -clonedSourcePackagesDirPath SourcePackages
+
+      # Branche vlckit-ssh2 : VLCKit recompilé avec le patch libssh2 de
+      # videolan/vlc!11043 (clés OpenSSH). Seule la tranche iPhone change ;
+      # tvOS et le simulateur gardent le VLCKit officiel.
+      - name: Use the VLCKit built with the libssh2 patch (iPhone only)
+        if: matrix.platform == 'iOS'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow vlckit.yml \
+                  --branch vlckit-ssh2 --status success --limit 1 \
+                  --json databaseId --jq '.[0].databaseId')
+          if [ -z "$RUN" ]; then
+            echo "::error::Aucune build réussie de vlckit.yml sur la branche vlckit-ssh2"; exit 1
+          fi
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" \
+            --name VLCKit-ios-arm64-ssh2 --dir "$RUNNER_TEMP/vlckit"
+          ditto -x -k "$RUNNER_TEMP/vlckit/VLCKit-ios-arm64-ssh2.zip" "$RUNNER_TEMP/vlckit"
+          SRC="$RUNNER_TEMP/vlckit/VLCKit.xcframework/ios-arm64"
+          DST=$(find SourcePackages/artifacts -type d -path '*/VLCKit.xcframework/ios-arm64' | head -1)
+          if [ ! -d "$SRC" ] || [ -z "$DST" ]; then
+            find "$RUNNER_TEMP/vlckit" SourcePackages/artifacts -maxdepth 4 -type d
+            echo "::error::Tranche ios-arm64 de VLCKit introuvable"; exit 1
+          fi
+          rm -rf "$DST"
+          cp -R "$SRC" "$DST"
+          # la signature de VideoLAN ne couvre plus ce contenu : Xcode la refuserait
+          rm -rf "$(dirname "$DST")/_CodeSignature"
+          echo "Tranche iPhone de VLCKit remplacée par celle du run $RUN ($DST)"
 
       - name: Build only (no signing — compile check)
         if: steps.secrets.outputs.present == 'false'
