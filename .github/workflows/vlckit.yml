@@ -1,7 +1,7 @@
 name: VLCKit (libssh2 patch)
 
 # Build PERSO, jamais envoyée chez VideoLAN : VLCKit 4.0.0-a26 pour iPhone
-# (arm64 seulement), avec le patch libssh2 de videolan/vlc!11043 ajouté aux
+# (arm64 seulement), avec le patch libssh2 de videolan/vlc!11043 (ses trois patchs) ajouté aux
 # patchs que VLCKit applique déjà à VLC. La CI TestFlight du fork récupère
 # l'artefact et remplace la tranche iPhone du VLCKit officiel.
 
