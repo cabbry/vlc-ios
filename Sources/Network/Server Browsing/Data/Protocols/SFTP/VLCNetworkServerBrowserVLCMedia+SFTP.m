@@ -19,6 +19,15 @@ NSString *const VLCNetworkServerProtocolIdentifierSFTP = @"SFTP";
 
 @implementation VLCNetworkServerBrowserVLCMedia (SFTP)
 
++ (void)registerSFTPLoginInformation
+{
+    VLCNetworkServerLoginInformation *login = [[VLCNetworkServerLoginInformation alloc] init];
+    login.protocolIdentifier = VLCNetworkServerProtocolIdentifierSFTP;
+    login.additionalFields = [VLCSFTPPrivateKeyStore loginFields];
+
+    [VLCNetworkServerLoginInformation registerTemplateLoginInformation:login];
+}
+
 + (instancetype)SFTPNetworkServerBrowserWithLogin:(VLCNetworkServerLoginInformation *)login
 {
     NSString *path = [NSString stringWithFormat:@"//%@", login.address];
