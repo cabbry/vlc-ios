@@ -23,7 +23,8 @@ extern NSString *const VLCNetworkServerProtocolIdentifierSFTP;
 + (instancetype)SFTPNetworkServerBrowserWithLogin:(VLCNetworkServerLoginInformation *)login;
 + (instancetype)SFTPNetworkServerBrowserWithURL:(NSURL *)url
                                        username:(nullable NSString *)username
-                                       password:(nullable NSString *)password;
+                                       password:(nullable NSString *)password
+                                 privateKeyPath:(nullable NSString *)privateKeyPath;
 
 @end
 
