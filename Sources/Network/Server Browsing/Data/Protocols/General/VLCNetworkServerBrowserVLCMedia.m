@@ -14,6 +14,7 @@
 #import "VLCNetworkServerBrowserVLCMedia.h"
 #import "NSString+SupportedMedia.h"
 #import "VLC-Swift.h"
+#import "VLCPlaybackService.h"
 
 @interface VLCNetworkServerBrowserVLCMedia () <VLCMediaDelegate>
 {
@@ -116,6 +117,7 @@
 
 - (void)update {
     _loginCancelled = NO;
+    [VLCPlaybackService updateDebugLoggersOfLibrary:[VLCLibrary sharedLibrary]];
     int ret = [_mediaParser queueMedia:self.rootMedia options:VLCMediaParse];
     if (ret == -1) {
         dispatch_async(dispatch_get_main_queue(), ^{
