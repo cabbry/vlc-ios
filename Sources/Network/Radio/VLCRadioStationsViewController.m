@@ -173,6 +173,10 @@ static NSTimeInterval const kVLCRadioStationsDiscoveryTimeout = 20.0;
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error
 {
     [self cancelTimeout];
+    if ([self hasStations]) {
+        [super networkServerBrowser:networkBrowser requestDidFailWithError:error];
+        return;
+    }
     [self stopActivityIndicator];
     self.tableView.backgroundView = self.errorView;
 }

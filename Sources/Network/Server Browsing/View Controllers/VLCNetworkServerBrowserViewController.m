@@ -112,6 +112,8 @@
     [self updateUI];
     [self stopActivityIndicator];
     [self removePlayAllActionIfNeeded];
+    [[VLCActivityManager defaultManager] networkActivityStopped];
+    [_refreshControl endRefreshing];
 }
 
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error
