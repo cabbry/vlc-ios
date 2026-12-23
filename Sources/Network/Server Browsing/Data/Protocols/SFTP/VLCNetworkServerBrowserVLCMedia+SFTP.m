@@ -13,6 +13,7 @@
 
 #import "VLCNetworkServerBrowserVLCMedia+SFTP.h"
 #import "VLCNetworkServerLoginInformation.h"
+#import "VLCSFTPPrivateKeyStore.h"
 
 NSString *const VLCNetworkServerProtocolIdentifierSFTP = @"SFTP";
 
@@ -28,14 +29,18 @@ NSString *const VLCNetworkServerProtocolIdentifierSFTP = @"SFTP";
 
     return [self SFTPNetworkServerBrowserWithURL:url
                                         username:login.username
-                                        password:login.password];
+                                        password:login.password
+                                  privateKeyPath:[VLCSFTPPrivateKeyStore temporaryPathForKeyOfLogin:login]];
 }
 
-+ (instancetype)SFTPNetworkServerBrowserWithURL:(NSURL *)url username:(NSString *)username password:(NSString *)password
++ (instancetype)SFTPNetworkServerBrowserWithURL:(NSURL *)url username:(NSString *)username password:(NSString *)password privateKeyPath:(NSString *)privateKeyPath
 {
 	VLCMedia *media = [VLCMedia mediaWithURL:url];
-	NSDictionary *mediaOptions = @{@"sftp-user" : username ?: @"",
-                                   @"sftp-pwd" : password ?: @""};
+	NSMutableDictionary *mediaOptions = [@{@"sftp-user" : username ?: @"",
+                                           @"sftp-pwd" : password ?: @""} mutableCopy];
+	if (privateKeyPath) {
+		mediaOptions[@"sftp-privatekey"] = privateKeyPath;
+	}
 	[media addOptions:mediaOptions];
 	return [[self alloc] initWithMedia:media options:mediaOptions];
 }
