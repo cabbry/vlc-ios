@@ -15,6 +15,7 @@
 #import "VLCPlayerDisplayController.h"
 #import "VLCPlaybackService.h"
 #import "VLCServerBrowsingController.h"
+#import "VLCNetworkServerSearchBrowser.h"
 #import "VLCMaskView.h"
 #import "GRKArrayDiff+UICollectionView.h"
 #import "VLCFavoriteService.h"
@@ -24,13 +25,11 @@
 {
     UIActivityIndicatorView *_activityIndicator;
     VLCFavoriteService *_favoriteService;
+    BOOL _reloadingAutomatically;
 }
 @property (nonatomic) VLCServerBrowsingController *browsingController;
 @property (nonatomic) NSArray<id <VLCNetworkServerBrowserItem>> *items;
-@property (nonatomic) UITapGestureRecognizer *playPausePressRecognizer;
 @property (nonatomic) UITapGestureRecognizer *cancelRecognizer;
-@property (nonatomic) NSIndexPath *currentlyFocusedIndexPath;
-@property (nonatomic, assign) BOOL isAnyCellFocused;
 @end
 
 @implementation VLCServerBrowsingTVViewController
@@ -59,7 +58,6 @@
     self.nothingFoundLabel.text = NSLocalizedString(@"EMPTY_FOLDER", nil);
     [self.nothingFoundLabel sizeToFit];
     self.nothingFoundLabel.hidden = YES;
-    self.isAnyCellFocused = NO;
     UIView *nothingFoundView = self.nothingFoundView;
     [nothingFoundView sizeToFit];
     [nothingFoundView setTranslatesAutoresizingMaskIntoConstraints:NO];
@@ -91,7 +89,7 @@
     [_activityIndicator startAnimating];
     [self.view addSubview:_activityIndicator];
     
-    UILongPressGestureRecognizer *recognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(startFavMode)];
+    UILongPressGestureRecognizer *recognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(startFavMode:)];
     recognizer.allowedPressTypes = @[@(UIPressTypeSelect)];
     recognizer.minimumPressDuration = 1.0;
     [self.view addGestureRecognizer:recognizer];
@@ -101,6 +99,11 @@
     cancelRecognizer.enabled = self.editing;
     self.cancelRecognizer = cancelRecognizer;
     [self.view addGestureRecognizer:cancelRecognizer];
+
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(applicationDidBecomeActive:)
+                                                 name:UIApplicationDidBecomeActiveNotification
+                                               object:nil];
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -170,12 +173,21 @@
 }
 
 #pragma mark - Trigger Favorite Mode
-- (void)startFavMode
+- (void)startFavMode:(UILongPressGestureRecognizer *)recognizer
 {
-    id<VLCNetworkServerBrowserItem> item = self.serverBrowser.items[_currentlyFocusedIndexPath.row];
+    // a long press calls its action again when it changes and ends
+    if (recognizer.state != UIGestureRecognizerStateBegan) {
+        return;
+    }
 
-    if (!item) {
-        return; // Ensure the item exists
+    NSIndexPath *indexPath = [self focusedIndexPath];
+    if (!indexPath || indexPath.row >= self.items.count) {
+        return;
+    }
+
+    id<VLCNetworkServerBrowserItem> item = self.items[indexPath.row];
+    if (!item.isContainer) {
+        return;
     }
 
     VLCFavorite *favorite = [[VLCFavorite alloc] init];
@@ -206,9 +218,17 @@
     UIAlertAction *cancelAction = [UIAlertAction actionWithTitle: cancelTitle style:UIAlertActionStyleDestructive handler:nil] ;
     [alertController addAction:alertAction];
     [alertController addAction:cancelAction];
-    if (self.isAnyCellFocused) {
-        [self presentViewController:alertController animated:YES completion:nil];
+    [self presentViewController:alertController animated:YES completion:nil];
+}
+
+- (NSIndexPath *)focusedIndexPath
+{
+    for (UICollectionViewCell *cell in self.collectionView.visibleCells) {
+        if (cell.focused) {
+            return [self.collectionView indexPathForCell:cell];
+        }
     }
+    return nil;
 }
 
 - (void)endFavMode
@@ -228,7 +248,21 @@
 
 - (void)reloadData
 {
+    // the presented search shows its own results
+    if (!self.presentedViewController) {
+        [_activityIndicator startAnimating];
+    }
     [self.serverBrowser update];
+}
+
+- (void)applicationDidBecomeActive:(NSNotification *)notification
+{
+    // search results get reloaded through the browser they filter
+    if (self.viewIfLoaded.window == nil || [self.serverBrowser isKindOfClass:[VLCNetworkServerSearchBrowser class]]) {
+        return;
+    }
+    _reloadingAutomatically = YES;
+    [self reloadData];
 }
 
 #pragma mark - VLCNetworkServerBrowserDelegate
@@ -251,17 +285,27 @@
                                dataSourceUpdate:^{
         self.items = newItems;
     } completion:nil];
+    _reloadingAutomatically = NO;
+    [self->_activityIndicator stopAnimating];
     if (self.items.count == 0) {
-        [self->_activityIndicator stopAnimating];
         self.nothingFoundLabel.hidden = NO;
     }
 }
 
+- (void)networkServerBrowserEndParsing:(id<VLCNetworkServerBrowser>)networkBrowser
+{
+    [self networkServerBrowserDidUpdate:networkBrowser];
+}
+
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error {
 
-    [self vlc_showAlertWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
-                         message:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
-                     buttonTitle:NSLocalizedString(@"BUTTON_OK", nil)];
+    // keep the listing shown without an alert when reloading on return to the app
+    if (!_reloadingAutomatically) {
+        [self vlc_showAlertWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
+                             message:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
+                         buttonTitle:NSLocalizedString(@"BUTTON_OK", nil)];
+    }
+    _reloadingAutomatically = NO;
 
     [_activityIndicator stopAnimating];
 }
@@ -317,20 +361,6 @@
     // currently the case on the TV
     const BOOL singlePlayback = ![[NSUserDefaults standardUserDefaults] boolForKey:kVLCAutomaticallyPlayNextItem];
     [self didSelectItem:item index:row singlePlayback:singlePlayback];
-}
-
-- (void)collectionView:(UICollectionView *)collectionView didUpdateFocusInContext:(UICollectionViewFocusUpdateContext *)context withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
-    if (context.nextFocusedIndexPath) {
-        id<VLCNetworkServerBrowserItem> item = self.items[context.nextFocusedIndexPath.item];
-        self.currentlyFocusedIndexPath = context.nextFocusedIndexPath;
-        if(item.isContainer){
-            self.isAnyCellFocused = YES;
-        } else {
-            self.isAnyCellFocused = NO;
-        }
-    } else {
-        self.isAnyCellFocused = NO;
-    }
 }
 
 @end
