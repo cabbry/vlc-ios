@@ -146,6 +146,7 @@ NS_SWIFT_NAME(PlaybackService)
 
 + (VLCPlaybackService *)sharedInstance;
 + (void)migrateToRelativePreampLevel;
++ (void)updateDebugLoggersOfLibrary:(VLCLibrary *)library;
 - (VLCTime *)playedTime;
 #pragma mark - playback
 - (void)startPlayback;

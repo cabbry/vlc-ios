@@ -14,12 +14,14 @@
 #import "VLCNetworkServerBrowserVLCMedia.h"
 #import "NSString+SupportedMedia.h"
 #import "VLC-Swift.h"
+#import "VLCPlaybackService.h"
 
 @interface VLCNetworkServerBrowserVLCMedia () <VLCMediaDelegate>
 {
     VLCDialogProvider *_dialogProvider;
     VLCCustomDialogRendererHandler *_customDialogHandler;
     VLCMediaParser *_mediaParser;
+    BOOL _loginCancelled;
 }
 
 @property (nonatomic) VLCMedia *rootMedia;
@@ -75,6 +77,10 @@
 
 - (void)customDialogCompletionHandlerWithStatus:(VLCCustomDialogRendererHandlerCompletionType)status
 {
+    if (status == VLCCustomDialogRendererHandlerCompletionTypeCancel ||
+        status == VLCCustomDialogRendererHandlerCompletionTypeStop) {
+        _loginCancelled = YES;
+    }
     if (status == VLCCustomDialogRendererHandlerCompletionTypeStop) {
         [_mediaParser cancelParsingForMedia:_rootMedia];
     }
@@ -110,6 +116,8 @@
 }
 
 - (void)update {
+    _loginCancelled = NO;
+    [VLCPlaybackService updateDebugLoggersOfLibrary:[VLCLibrary sharedLibrary]];
     int ret = [_mediaParser queueMedia:self.rootMedia options:VLCMediaParse];
     if (ret == -1) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -145,6 +153,15 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         [self _rebuildItemList];
+
+        VLCMediaParsedStatus status = aMedia.parsedStatus;
+        BOOL failed = status == VLCMediaParsedStatusFailed || status == VLCMediaParsedStatusTimeout;
+        if (failed && !self->_loginCancelled) {
+            NSError *error = [NSError errorWithDomain:NSURLErrorDomain
+                                                 code:NSURLErrorCannotConnectToHost
+                                             userInfo:nil];
+            [self.delegate networkServerBrowser:self requestDidFailWithError:error];
+        }
 
         if (self.mediaList.count != 0) {
             [self.delegate networkServerBrowserDidUpdate:self];
