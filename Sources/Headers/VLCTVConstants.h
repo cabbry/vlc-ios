@@ -42,8 +42,8 @@
 #define kVLCSettingHardwareDecodingDefault @""
 #define kVLCSettingSubtitlesFont @"quartztext-font"
 #define kVLCSettingSubtitlesFontDefaultValue @"HelveticaNeue"
-#define kVLCSettingSubtitlesFontSize @"quartztext-rel-fontsize"
-#define kVLCSettingSubtitlesFontSizeDefaultValue @"16"
+#define kVLCSettingSubtitlesFontSize @"sub-text-scale"
+#define kVLCSettingSubtitlesFontSizeDefaultValue 1.0
 #define kVLCSettingSubtitlesBoldFont @"quartztext-bold"
 #define kVLCSettingSubtitlesBoldFontDefaultValue @NO
 #define kVLCSettingSubtitlesFontColor @"quartztext-color"
@@ -78,6 +78,8 @@
 #define kVLCSettingShowArtworksDefaultValue @YES
 #define kVLCSettingPlaybackHistory @"PlaybackHistory"
 #define kVLCSettingPlaybackHistoryDefaultValue @YES
+#define kVLCSettingShowTransferStatusBanner @"ShowTransferStatusBanner"
+#define kVLCSettingShowTransferStatusBannerDefaultValue @YES
 #define kVLCSettingBackupMediaLibrary @"BackupMediaLibrary"
 #define kVLCSettingBackupMediaLibraryDefaultValue @NO
 #define kVLCSettingDisableSubtitles @"kVLCSettingDisableSubtitles"

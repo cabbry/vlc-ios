@@ -13,7 +13,6 @@
 #import "VLCSavedServerList.h"
 #import <XKKeychain/XKKeychainGenericPasswordItem.h>
 #import "VLCNetworkServerLoginInformation+Keychain.h"
-#import "VLCSFTPPrivateKeyStore.h"
 
 NSString *const VLCSavedServerListDidChange = @"VLCSavedServerListDidChange";
 
@@ -161,14 +160,11 @@ NSString *const VLCSavedServerListDidChange = @"VLCSavedServerListDidChange";
     }
 
     NSString *entry = _serverList[index];
-    VLCNetworkServerLoginInformation *login = [self loginAtIndex:index error:nil];
     [_serverList removeObjectAtIndex:index];
 
     NSError *innerError = nil;
     BOOL success = YES;
     if (![self keychainItemOfEntryIsInUse:entry]) {
-        /* the key file is named in the keychain item, so it goes along */
-        [[VLCSFTPPrivateKeyStore sharedStore] removeKeyOfLogin:login];
         XKKeychainGenericPasswordItem *keychainItem = [[XKKeychainGenericPasswordItem alloc] init];
         keychainItem.service = [self serviceOfEntry:entry];
         keychainItem.account = [self userOfEntry:entry];

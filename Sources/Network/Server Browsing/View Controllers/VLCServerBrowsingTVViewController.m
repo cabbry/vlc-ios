@@ -110,7 +110,7 @@
 {
     [super viewDidAppear:animated];
     [self.serverBrowser update];
-    [self configureVisibleCellsOfMedia:nil];
+    [self configureVisibleCellsWithURL:nil];
 }
 
 - (void)configureCell:(UICollectionViewCell *)cell withItem:(id<VLCNetworkServerBrowserItem>)item
@@ -125,16 +125,16 @@
     }
 }
 
-// a nil media configures all the visible cells
-- (void)configureVisibleCellsOfMedia:(VLCMLMedia *)media
+// a nil URL configures all the visible cells
+- (void)configureVisibleCellsWithURL:(nullable NSURL *)url
 {
-    MediaLibraryService *medialibrary = [VLCAppCoordinator sharedInstance].mediaLibraryService;
+    NSString *decodedURL = url.absoluteString.stringByRemovingPercentEncoding;
     for (NSIndexPath *indexPath in self.collectionView.indexPathsForVisibleItems) {
         if (indexPath.row >= self.items.count) {
             continue;
         }
         id<VLCNetworkServerBrowserItem> item = self.items[indexPath.row];
-        if (media && [medialibrary fetchMediaWith:item.URL].identifier != media.identifier) {
+        if (url && ![item.URL.absoluteString.stringByRemovingPercentEncoding isEqualToString:decodedURL]) {
             continue;
         }
         [self configureCell:[self.collectionView cellForItemAtIndexPath:indexPath] withItem:item];
@@ -151,9 +151,13 @@
     if (!success || type != VLCMLThumbnailSizeTypeThumbnail) {
         return;
     }
+    NSURL *url = media.mainFile.mrl;
+    if (!url) {
+        return;
+    }
     // the library generates the thumbnail of a media during its first playback, often after it ends
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self configureVisibleCellsOfMedia:media];
+        [self configureVisibleCellsWithURL:url];
     });
 }
 

@@ -103,24 +103,28 @@
 			<string>SETTINGS_CONTINUE_VIDEO_PLAYBACK_INFO</string>
 		</dict>
 		<dict>
-			<key>DefaultValue</key>
-			<true/>
-			<key>Key</key>
-			<string>AutomaticallyPlayNextItem</string>
-			<key>Title</key>
-			<string>SETTINGS_PLAY_ALL</string>
 			<key>Type</key>
-			<string>PSToggleSwitchSpecifier</string>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSToggleSwitchSpecifier</string>
+			<string>PSMultiValueSpecifier</string>
 			<key>Title</key>
-			<string>SETTINGS_PLAYLIST_PLAY_ALL</string>
+			<string>SETTINGS_NETWORK_PLAY_ALL</string>
 			<key>Key</key>
-			<string>PlaylistPlayNextItem</string>
+			<string>PlayNextItemMode</string>
 			<key>DefaultValue</key>
-			<true/>
+			<integer>0</integer>
+			<key>Titles</key>
+			<array>
+				<string>SETTINGS_PLAY_ALL_ALWAYS</string>
+				<string>SETTINGS_PLAY_ALL_COLLECTIONS_ONLY</string>
+				<string>SETTINGS_PLAY_ALL_PLAYLISTS_ONLY</string>
+				<string>SETTINGS_PLAY_ALL_NEVER</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<integer>0</integer>
+				<integer>1</integer>
+				<integer>2</integer>
+				<integer>3</integer>
+			</array>
 		</dict>
 		<dict>
 			<key>DefaultValue</key>
@@ -530,9 +534,9 @@
 			<key>Title</key>
 			<string>SETTINGS_SUBTITLES_FONTSIZE</string>
 			<key>Key</key>
-			<string>quartztext-rel-fontsize</string>
+			<string>sub-text-scale</string>
 			<key>DefaultValue</key>
-			<string>16</string>
+			<real>1</real>
 			<key>Titles</key>
 			<array>
 				<string>SETTINGS_SUBTITLES_FONTSIZE_SMALLEST</string>
@@ -543,11 +547,11 @@
 			</array>
 			<key>Values</key>
 			<array>
-				<string>20</string>
-				<string>18</string>
-				<string>16</string>
-				<string>12</string>
-				<string>6</string>
+				<real>0.5</real>
+				<real>0.75</real>
+				<real>1</real>
+				<real>1.25</real>
+				<real>1.5</real>
 			</array>
 		</dict>
 		<dict>

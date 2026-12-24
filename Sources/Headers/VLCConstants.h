@@ -24,8 +24,7 @@
 #define kVLCSettingAppThemeBlack @"blackTheme"
 #define kVLCOptimizeItemNamesForDisplay @"MLDecrapifyTitles"
 #define kVLCSettingAbout @"about"
-#define kVLCAutomaticallyPlayNextItem @"AutomaticallyPlayNextItem"
-#define kVLCPlaylistPlayNextItem @"PlaylistPlayNextItem"
+#define kVLCPlayNextItemMode @"PlayNextItemMode"
 #define kVLCLastPlayedPlaylist @"LastPlayedPlaylist"
 #define kVLCIsCurrentlyPlayingPlaylist @"isPlaylistCurrentlyPlaying"
 #define kVLCCurrentPlaylistMediasQueue @"currentPlaylistMediasQueue"
@@ -41,8 +40,8 @@
 #define kVLCSettingSaveHTTPUploadServerStatus @"isHTTPServerOn"
 #define kVLCSettingSubtitlesFont @"quartztext-font"
 #define kVLCSettingSubtitlesFontDefaultValue @"HelveticaNeue"
-#define kVLCSettingSubtitlesFontSize @"quartztext-rel-fontsize"
-#define kVLCSettingSubtitlesFontSizeDefaultValue @"16"
+#define kVLCSettingSubtitlesFontSize @"sub-text-scale"
+#define kVLCSettingSubtitlesFontSizeDefaultValue 1.0
 #define kVLCSettingSubtitlesBoldFont @"quartztext-bold"
 #define kVLCSettingSubtitlesBoldFontDefaultValue @NO
 #define kVLCSettingSubtitlesFontColor @"quartztext-color"
@@ -105,6 +104,8 @@
 #define kVLCSettingShowArtworksDefaultValue @YES
 #define kVLCSettingPlaybackHistory @"PlaybackHistory"
 #define kVLCSettingPlaybackHistoryDefaultValue @YES
+#define kVLCSettingShowTransferStatusBanner @"ShowTransferStatusBanner"
+#define kVLCSettingShowTransferStatusBannerDefaultValue @YES
 #define kVLCSettingsDisableGrouping @"MLDisableGrouping"
 #define kVLCkVLCSettingsDisableGroupingDefaultValue @NO
 #define kVLCSettingCastingAudioPassthrough @"sout-chromecast-audio-passthrough"

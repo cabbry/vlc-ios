@@ -111,15 +111,14 @@
 {
     [self stopActivityIndicator];
     [self removePlayAllActionIfNeeded];
+    [[VLCActivityManager defaultManager] networkActivityStopped];
+    [_refreshControl endRefreshing];
 }
 
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error
 {
-    /* DEBUG (fork only): show what the browser knows instead of the canned message */
-    NSString *message = error.userInfo[NSLocalizedDescriptionKey]
-                        ?: NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil);
     [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_TITLE", nil)
-                                         errorMessage:message
+                                         errorMessage:NSLocalizedString(@"LOCAL_SERVER_CONNECTION_FAILED_MESSAGE", nil)
                                        viewController:self];
 }
 
@@ -356,7 +355,8 @@
 {
     id<VLCNetworkServerBrowserItem> item;
     NSInteger row = indexPath.row;
-    BOOL singlePlayback = ![[NSUserDefaults standardUserDefaults] boolForKey:kVLCAutomaticallyPlayNextItem];
+    VLCPlayNextItemMode playNextItemMode = [[NSUserDefaults standardUserDefaults] integerForKey:kVLCPlayNextItemMode];
+    BOOL singlePlayback = playNextItemMode == VLCPlayNextItemModePlaylistsOnly || playNextItemMode == VLCPlayNextItemModeNever;
     if (_isSearching) {
         if (row < _searchArray.count) {
             item = _searchArray[row];

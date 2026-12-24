@@ -53,7 +53,7 @@ static const CGFloat kVLCRemoteBrowsingTVCellProgressHeight = 6.;
     // in the overlay of the thumbnail, so that the bar follows the focus effect
     _progressTrackView = [[UIView alloc] init];
     _progressTrackView.translatesAutoresizingMaskIntoConstraints = NO;
-    _progressTrackView.backgroundColor = [UIColor colorWithWhite:.5 alpha:.5];
+    _progressTrackView.backgroundColor = PresentationTheme.currentExcludingWhite.colors.overlayHairlineColor;
     _progressTrackView.layer.cornerRadius = kVLCRemoteBrowsingTVCellProgressHeight / 2.;
     _progressTrackView.clipsToBounds = YES;
     _progressTrackView.hidden = YES;

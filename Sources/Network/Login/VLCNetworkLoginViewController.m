@@ -39,9 +39,6 @@
 @property (nonatomic) VLCNetworkLoginDataSourceProtocol *protocolDataSource;
 @property (nonatomic) VLCNetworkLoginDataSourceLogin *loginDataSource;
 @property (nonatomic) VLCNetworkLoginDataSourceSavedLogins *savedLoginsDataSource;
-@property (nonatomic) VLCNetworkServerLoginInformationField *privateKeyField;
-@property (nonatomic) NSMutableArray<NSString *> *importedKeyNames;
-@property (nonatomic) BOOL connecting;
 
 @property (nonatomic, weak) IBOutlet UITableView *tableView;
 
@@ -96,28 +93,6 @@
 {
     [super viewWillAppear:animated];
     [self.tableView reloadData];
-}
-
-- (void)viewDidDisappear:(BOOL)animated
-{
-    [super viewDidDisappear:animated];
-
-    if (!self.navigationController.isBeingDismissed || self.importedKeyNames.count == 0) {
-        return;
-    }
-
-    /* only the keys of this dialog: an earlier login may still browse with its own */
-    NSMutableArray<NSString *> *unusedKeyNames = [self.importedKeyNames mutableCopy];
-    if (self.connecting) {
-        /* the login used for connecting keeps its key, which goes at the next launch */
-        for (VLCNetworkServerLoginInformationField *field in self.loginDataSource.loginInformation.additionalFields) {
-            if ([field.identifier isEqualToString:VLCSFTPPrivateKeyFieldIdentifier] && field.textValue) {
-                [unusedKeyNames removeObject:field.textValue];
-            }
-        }
-    }
-    [[VLCSFTPPrivateKeyStore sharedStore] removeUnsavedKeysNamed:unusedKeyNames];
-    [self.importedKeyNames removeAllObjects];
 }
 
 #pragma mark -
@@ -249,16 +224,8 @@
         }
     }
 
-    NSError *error = nil;
-    if (![[VLCSFTPPrivateKeyStore sharedStore] saveKeyOfLogin:login error:&error]) {
-        [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY", nil)
-                                             errorMessage:error.localizedDescription
-                                           viewController:self];
-        [self.tableView deselectRowAtIndexPath:self.tableView.indexPathForSelectedRow animated:YES];
-        return;
-    }
-
     self.loginInformation = login;
+    NSError *error = nil;
     if (![self.savedLoginsDataSource saveLogin:login error:&error]) {
         [VLCAlertViewController alertViewManagerWithTitle:error.localizedDescription
                                              errorMessage:error.localizedFailureReason
@@ -283,7 +250,6 @@
 
     [self.tableView deselectRowAtIndexPath:self.tableView.indexPathForSelectedRow animated:YES];
 
-    self.connecting = YES;
     if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
         [self dismissViewControllerAnimated:YES completion:^{
             [self.delegate loginWithLoginViewController:self loginInfo:dataSource.loginInformation];
@@ -306,12 +272,12 @@
 
 - (void)loginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource didSelectFileField:(VLCNetworkServerLoginInformationField *)field
 {
-    if (![field.identifier isEqualToString:VLCSFTPPrivateKeyFieldIdentifier]) {
+    VLCNetworkServerLoginInformation *login = dataSource.loginInformation;
+    if (![login.protocolIdentifier isEqualToString:VLCNetworkServerProtocolIdentifierSFTP]) {
         return;
     }
 
     [self.view endEditing:YES];
-    self.privateKeyField = field;
     if (field.textValue.length == 0) {
         [self presentPrivateKeyPicker];
         return;
@@ -325,7 +291,7 @@
     VLCAlertButton *removeButton = [[VLCAlertButton alloc] initWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_REMOVE", nil)
                                                                    style:UIAlertActionStyleDestructive
                                                                   action:^(UIAlertAction *action) {
-        weakSelf.privateKeyField.textValue = nil;
+        [VLCSFTPPrivateKeyStore removeKeyFromLogin:login];
         [weakSelf.tableView reloadData];
     }];
     VLCAlertButton *cancelButton = [[VLCAlertButton alloc] initWithTitle:NSLocalizedString(@"BUTTON_CANCEL", nil)
@@ -340,7 +306,6 @@
 
 - (void)presentPrivateKeyPicker
 {
-    /* keys have no type identifier of their own, and rarely an extension */
     UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeItem]
                                                                                                          asCopy:YES];
     picker.delegate = self;
@@ -379,33 +344,28 @@
     }
 
     NSError *error = nil;
-    NSString *keyName = nil;
+    BOOL imported = NO;
     NSString *failureMessage = nil;
     if (privateKeyCount > 1 || publicKeyCount > 1) {
         failureMessage = NSLocalizedString(@"SFTP_PRIVATE_KEY_PICK_ONE_PAIR", nil);
     } else if (privateKeyURL) {
-        keyName = [[VLCSFTPPrivateKeyStore sharedStore] importPrivateKeyAtURL:privateKeyURL
-                                                                 publicKeyURL:publicKeyURL
-                                                                        error:&error];
+        imported = [VLCSFTPPrivateKeyStore importPrivateKeyAtURL:privateKeyURL
+                                                    publicKeyURL:publicKeyURL
+                                                       intoLogin:self.loginDataSource.loginInformation
+                                                           error:&error];
     }
 
-    /* the picker handed over copies, which hold the key as well */
     for (NSURL *url in urls) {
         [[NSFileManager defaultManager] removeItemAtURL:url error:nil];
     }
 
-    if (!keyName) {
+    if (!imported) {
         [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_IMPORT_FAILED", nil)
                                              errorMessage:failureMessage ?: error.localizedDescription ?: NSLocalizedString(@"SFTP_PRIVATE_KEY_NOT_A_KEY", nil)
                                            viewController:self];
         return;
     }
 
-    if (!self.importedKeyNames) {
-        self.importedKeyNames = [NSMutableArray array];
-    }
-    [self.importedKeyNames addObject:keyName];
-    self.privateKeyField.textValue = keyName;
     [self.tableView reloadData];
 }
 

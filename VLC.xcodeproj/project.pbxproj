@@ -77,9 +77,6 @@
 		321B3B5A2FB6C92C007E4E8A /* UserInfoTransfersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 321B3B592FB6C92C007E4E8A /* UserInfoTransfersView.swift */; };
 		321B3B5B2FB6CCD7007E4E8A /* TestDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 321B3B4F2FB6B8F9007E4E8A /* TestDataProvider.swift */; };
 		321B3B5D2FB6CEE0007E4E8A /* TimedColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 321B3B4C2FB6B8D0007E4E8A /* TimedColor.swift */; };
-		32269BA02FEE347B00C80FFF /* MoveToRootHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32269B9F2FEE347B00C80FFF /* MoveToRootHeader.swift */; };
-		32269BA12FEE347B00C80FFF /* MoveToRootHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32269B9F2FEE347B00C80FFF /* MoveToRootHeader.swift */; };
-		32269BA22FEE347B00C80FFF /* MoveToRootHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32269B9F2FEE347B00C80FFF /* MoveToRootHeader.swift */; };
 		322A104A2F6C69EE005EC9F0 /* GameControllerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B2A2352F65E17300D5EFBC /* GameControllerManager.swift */; };
 		324ACA732FFF25C70002F804 /* MLSyncManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324ACA722FFF25C70002F804 /* MLSyncManagerProtocol.swift */; };
 		324ACA742FFF25C80002F804 /* MLSyncManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324ACA722FFF25C70002F804 /* MLSyncManagerProtocol.swift */; };
@@ -119,6 +116,11 @@
 		32B7A66D2FA02ED000879A4D /* Character+Utility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B7A66A2FA02ED000879A4D /* Character+Utility.swift */; };
 		32B7A66E2FA02ED000879A4D /* Character+Utility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B7A66A2FA02ED000879A4D /* Character+Utility.swift */; };
 		32B7A66F2FA02ED000879A4D /* Character+Utility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B7A66A2FA02ED000879A4D /* Character+Utility.swift */; };
+		32C91C2830D5CCC3005B4FD7 /* TextOnlyPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32C91C2730D5CCC3005B4FD7 /* TextOnlyPlayerView.swift */; };
+		32C91C2A30D5CD50005B4FD7 /* ArtworkPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32C91C2930D5CD50005B4FD7 /* ArtworkPlayerView.swift */; };
+		32C91C2C30D5CEFD005B4FD7 /* CompactProgressBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32C91C2B30D5CEFD005B4FD7 /* CompactProgressBarView.swift */; };
+		32D003C630D4FD6000071C35 /* MarqueeText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32D003C530D4FD6000071C35 /* MarqueeText.swift */; };
+		32D0203430D5B34B00698B66 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32D0203330D5B34B00698B66 /* SettingsView.swift */; };
 		32D467722FB6A68C0074F2B5 /* VLCWatchConnectivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32D467712FB6A68C0074F2B5 /* VLCWatchConnectivityService.swift */; };
 		32D467732FB6A68C0074F2B5 /* VLCWatchConnectivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32D467712FB6A68C0074F2B5 /* VLCWatchConnectivityService.swift */; };
 		32F050152FEBA42100FE4890 /* MLSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32F050142FEBA42100FE4890 /* MLSyncManager.swift */; };
@@ -383,8 +385,6 @@
 		7D21407F2431F3A50075E767 /* VLCPlaybackInfoSubtitlesFetcherViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7D21407E2431F3A40075E767 /* VLCPlaybackInfoSubtitlesFetcherViewController.xib */; };
 		7D264A452FDFF55E00D43E6A /* PlaybackSpeedCustomHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4D248A2E37F4BD00434D7A /* PlaybackSpeedCustomHelpers.swift */; };
 		7D274D582D2AE81C00ADDC41 /* LongPressPlaybackSpeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F47AB942C1C42FF004B630F /* LongPressPlaybackSpeedView.swift */; };
-		7D274D592D2AEDE100ADDC41 /* UIStackView+Orientation.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D2891812C21E3FA00FA2CB7 /* UIStackView+Orientation.m */; };
-		7D2891822C21E3FA00FA2CB7 /* UIStackView+Orientation.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D2891812C21E3FA00FA2CB7 /* UIStackView+Orientation.m */; };
 		7D28ECD630B1E5040013B02B /* VLCMLMedia+Podcast.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D02C5A42A84F0830046DC5E /* VLCMLMedia+Podcast.m */; };
 		7D2BC9112B5A67AB00C6770B /* VLCStripeController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D2BC9102B5A67AB00C6770B /* VLCStripeController.m */; };
 		7D2DE69324D5A9AA00E8D84D /* VLCOpenSubtitlesDownloader.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D2DE69224D5A9AA00E8D84D /* VLCOpenSubtitlesDownloader.m */; };
@@ -537,7 +537,6 @@
 		7D50C6042BBD20DF00B9F1A0 /* UIAlertController+autoDismissable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DC7BA9928C8955F00109F28 /* UIAlertController+autoDismissable.swift */; };
 		7D50C6052BBD20DF00B9F1A0 /* DeviceMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416443852048419E00CAC646 /* DeviceMotion.swift */; };
 		7D50C6062BBD20DF00B9F1A0 /* VLCFirstStepsWifiSharingViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D9289731877459B009108FD /* VLCFirstStepsWifiSharingViewController.m */; };
-		7DF1A0092F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */; };
 		7D50C6072BBD20DF00B9F1A0 /* VLCFirstStepsDonateViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DBF60582B5D5A6100F16BB4 /* VLCFirstStepsDonateViewController.m */; };
 		7D50C6082BBD20DF00B9F1A0 /* VLCCharge.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D1471742B88A7BA00AB642B /* VLCCharge.m */; };
 		7D50C6092BBD20DF00B9F1A0 /* VLCLocalNetworkServiceBrowserManualConnect.m in Sources */ = {isa = PBXBuildFile; fileRef = DD3EFF0D1BDEBCE500B68579 /* VLCLocalNetworkServiceBrowserManualConnect.m */; };
@@ -903,8 +902,6 @@
 		7D926C112F7697E2005FAF2B /* VLCPlayerControlWebSocket.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF383B81BF21E4400D71A5C /* VLCPlayerControlWebSocket.m */; };
 		7D9289751877459B009108FD /* VLCFirstStepsWifiSharingViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D9289731877459B009108FD /* VLCFirstStepsWifiSharingViewController.m */; };
 		7D92897A1877467E009108FD /* VLCFirstStepsCloudViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D9289781877467E009108FD /* VLCFirstStepsCloudViewController.m */; };
-		7DF1A0032F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0022F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m */; };
-		7DF1A0072F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */; };
 		7D93B75B2D60EE6000F952DE /* UIViewController+findViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F856A202C24BF0E005806FE /* UIViewController+findViewController.swift */; };
 		7D93B75C2D60EE7700F952DE /* VerticalSliderControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D57DD42D320055009D80AA /* VerticalSliderControl.swift */; };
 		7D93B75D2D60EE9800F952DE /* PasscodeField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F998BB52C230BD500BCBAF8 /* PasscodeField.swift */; };
@@ -955,8 +952,6 @@
 		7DA514522EF82B63000C9995 /* VLCCarPlayArtistsController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD71F8D28FB421300327ACE /* VLCCarPlayArtistsController.m */; };
 		7DA514532EF82B63000C9995 /* LongPressPlaybackSpeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F47AB942C1C42FF004B630F /* LongPressPlaybackSpeedView.swift */; };
 		7DA514552EF82B63000C9995 /* VLCFirstStepsCloudViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D9289781877467E009108FD /* VLCFirstStepsCloudViewController.m */; };
-		7DF1A0042F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0022F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m */; };
-		7DF1A0082F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */; };
 		7DA514562EF82B63000C9995 /* VerticalSliderControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D57DD42D320055009D80AA /* VerticalSliderControl.swift */; };
 		7DA514572EF82B63000C9995 /* VLCLocalNetworkServiceVLCMedia.m in Sources */ = {isa = PBXBuildFile; fileRef = DD3EFEFF1BDEBCE500B68579 /* VLCLocalNetworkServiceVLCMedia.m */; };
 		7DA514582EF82B63000C9995 /* VLCLocalServerDiscoveryController.m in Sources */ = {isa = PBXBuildFile; fileRef = DD3EFF2B1BDEBCE500B68579 /* VLCLocalServerDiscoveryController.m */; };
@@ -1077,7 +1072,6 @@
 		7DA514DA2EF82B63000C9995 /* VLCBoxTableViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 41CD695B1A29D72600E60BCE /* VLCBoxTableViewController.m */; };
 		7DA514DB2EF82B63000C9995 /* VLCPlexParser.m in Sources */ = {isa = PBXBuildFile; fileRef = DD3EFF181BDEBCE500B68579 /* VLCPlexParser.m */; };
 		7DA514DC2EF82B63000C9995 /* HistoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F67A5902A34E820005A8AC1 /* HistoryModel.swift */; };
-		7DA514DD2EF82B63000C9995 /* UIStackView+Orientation.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D2891812C21E3FA00FA2CB7 /* UIStackView+Orientation.m */; };
 		7DA514DF2EF82B63000C9995 /* VLCBoxController.m in Sources */ = {isa = PBXBuildFile; fileRef = 41CD69591A29D72600E60BCE /* VLCBoxController.m */; };
 		7DA514E02EF82B63000C9995 /* ColorThemeExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91C1BB7F25EFD7A40096F97E /* ColorThemeExtension.swift */; };
 		7DA514E12EF82B63000C9995 /* UIAccessibilityCustomAction+Util.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D57DD62D360432009D80AA /* UIAccessibilityCustomAction+Util.swift */; };
@@ -1430,6 +1424,11 @@
 		7DF0C8CE3026687000326B65 /* PodcastEpisodeDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF0C8CD3026687000326B65 /* PodcastEpisodeDetailViewController.swift */; };
 		7DF0C8CF3026687000326B65 /* PodcastEpisodeDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF0C8CD3026687000326B65 /* PodcastEpisodeDetailViewController.swift */; };
 		7DF0C8D03026687000326B65 /* PodcastEpisodeDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF0C8CD3026687000326B65 /* PodcastEpisodeDetailViewController.swift */; };
+		7DF1A0032F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0022F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m */; };
+		7DF1A0042F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0022F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m */; };
+		7DF1A0072F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */; };
+		7DF1A0082F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */; };
+		7DF1A0092F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */; };
 		7DF246702FCABBA100F38805 /* VLCPhotoLibraryController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF2466F2FCABBA100F38805 /* VLCPhotoLibraryController.m */; };
 		7DF246712FCABBA100F38805 /* VLCPhotoLibraryController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF2466F2FCABBA100F38805 /* VLCPhotoLibraryController.m */; };
 		7DF383AC1BF206F100D71A5C /* VLCRemoteBrowsingCollectionViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DF383AB1BF206F100D71A5C /* VLCRemoteBrowsingCollectionViewController.m */; };
@@ -1839,7 +1838,6 @@
 		321B3B542FB6BCFB007E4E8A /* SessionTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTransfer.swift; sourceTree = "<group>"; };
 		321B3B572FB6C916007E4E8A /* FileTransfersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTransfersView.swift; sourceTree = "<group>"; };
 		321B3B592FB6C92C007E4E8A /* UserInfoTransfersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInfoTransfersView.swift; sourceTree = "<group>"; };
-		32269B9F2FEE347B00C80FFF /* MoveToRootHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveToRootHeader.swift; sourceTree = "<group>"; };
 		323B00FA2FC940590049CE0E /* VLCWatchMLMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCWatchMLMedia.swift; sourceTree = "<group>"; };
 		324ACA722FFF25C70002F804 /* MLSyncManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLSyncManagerProtocol.swift; sourceTree = "<group>"; };
 		3278C8C42FB7A230008581AA /* WatchLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLogger.swift; sourceTree = "<group>"; };
@@ -1861,6 +1859,11 @@
 		3282659D2FECABD600D3A097 /* MLSyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLSyncState.swift; sourceTree = "<group>"; };
 		32B2A2352F65E17300D5EFBC /* GameControllerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameControllerManager.swift; sourceTree = "<group>"; };
 		32B7A66A2FA02ED000879A4D /* Character+Utility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Character+Utility.swift"; sourceTree = "<group>"; };
+		32C91C2730D5CCC3005B4FD7 /* TextOnlyPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextOnlyPlayerView.swift; sourceTree = "<group>"; };
+		32C91C2930D5CD50005B4FD7 /* ArtworkPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkPlayerView.swift; sourceTree = "<group>"; };
+		32C91C2B30D5CEFD005B4FD7 /* CompactProgressBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactProgressBarView.swift; sourceTree = "<group>"; };
+		32D003C530D4FD6000071C35 /* MarqueeText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarqueeText.swift; sourceTree = "<group>"; };
+		32D0203330D5B34B00698B66 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		32D467712FB6A68C0074F2B5 /* VLCWatchConnectivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCWatchConnectivityService.swift; sourceTree = "<group>"; };
 		32F050142FEBA42100FE4890 /* MLSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLSyncManager.swift; sourceTree = "<group>"; };
 		32F264362FB4E7F50046437D /* VLCSessionDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCSessionDelegate.swift; sourceTree = "<group>"; };
@@ -1970,7 +1973,6 @@
 		41B93C021A53835300102E8B /* VLCCloudServiceCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VLCCloudServiceCell.h; path = "Sources/Cloud/Services List/VLCCloudServiceCell.h"; sourceTree = SOURCE_ROOT; };
 		41B93C031A53835300102E8B /* VLCCloudServiceCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCCloudServiceCell.m; path = "Sources/Cloud/Services List/VLCCloudServiceCell.m"; sourceTree = SOURCE_ROOT; };
 		41B93C071A53853B00102E8B /* VLCCloudServiceCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = VLCCloudServiceCell.xib; path = "Sources/Cloud/Services List/VLCCloudServiceCell.xib"; sourceTree = SOURCE_ROOT; };
-		41BBDCBC1F3BAD2E00B89A9C /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = Base; path = Base.lproj/Localizable.strings; sourceTree = "<group>"; };
 		41CD69571A29D72600E60BCE /* VLCBoxConstants.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCBoxConstants.h; sourceTree = "<group>"; };
 		41CD69581A29D72600E60BCE /* VLCBoxController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VLCBoxController.h; path = Sources/Cloud/Services/Box/VLCBoxController.h; sourceTree = SOURCE_ROOT; };
 		41CD69591A29D72600E60BCE /* VLCBoxController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCBoxController.m; path = Sources/Cloud/Services/Box/VLCBoxController.m; sourceTree = SOURCE_ROOT; };
@@ -2117,8 +2119,6 @@
 		7D21407E2431F3A40075E767 /* VLCPlaybackInfoSubtitlesFetcherViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = VLCPlaybackInfoSubtitlesFetcherViewController.xib; sourceTree = "<group>"; };
 		7D23F3ED2AA8AA7F001FA694 /* ka */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ka; path = ka.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7D23F3EE2AA8AA7F001FA694 /* ka */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ka; path = ka.lproj/Localizable.strings; sourceTree = "<group>"; };
-		7D2891802C21E3FA00FA2CB7 /* UIStackView+Orientation.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "UIStackView+Orientation.h"; path = "Sources/Extensions/UIKit/UIStackView+Orientation.h"; sourceTree = SOURCE_ROOT; };
-		7D2891812C21E3FA00FA2CB7 /* UIStackView+Orientation.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "UIStackView+Orientation.m"; path = "Sources/Extensions/UIKit/UIStackView+Orientation.m"; sourceTree = SOURCE_ROOT; };
 		7D2AEDE017FB775900B5281E /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; lineEnding = 0; name = sv; path = sv.lproj/Localizable.strings; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.simpleColoring; };
 		7D2AEDE517FB785100B5281E /* hu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; lineEnding = 0; name = hu; path = hu.lproj/Localizable.strings; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.simpleColoring; };
 		7D2BC90F2B5A67AB00C6770B /* VLCStripeController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCStripeController.h; sourceTree = "<group>"; };
@@ -2397,10 +2397,6 @@
 		7D9289731877459B009108FD /* VLCFirstStepsWifiSharingViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCFirstStepsWifiSharingViewController.m; path = Sources/Onboarding/VLCFirstStepsWifiSharingViewController.m; sourceTree = SOURCE_ROOT; };
 		7D9289771877467E009108FD /* VLCFirstStepsCloudViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VLCFirstStepsCloudViewController.h; path = Sources/Onboarding/VLCFirstStepsCloudViewController.h; sourceTree = SOURCE_ROOT; };
 		7D9289781877467E009108FD /* VLCFirstStepsCloudViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCFirstStepsCloudViewController.m; path = Sources/Onboarding/VLCFirstStepsCloudViewController.m; sourceTree = SOURCE_ROOT; };
-		7DF1A0012F00000000C0FFEE /* VLCFirstStepsPhotosViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VLCFirstStepsPhotosViewController.h; path = Sources/Onboarding/VLCFirstStepsPhotosViewController.h; sourceTree = SOURCE_ROOT; };
-		7DF1A0022F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCFirstStepsPhotosViewController.m; path = Sources/Onboarding/VLCFirstStepsPhotosViewController.m; sourceTree = SOURCE_ROOT; };
-		7DF1A0052F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VLCFirstStepsExternalFolderViewController.h; path = Sources/Onboarding/VLCFirstStepsExternalFolderViewController.h; sourceTree = SOURCE_ROOT; };
-		7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCFirstStepsExternalFolderViewController.m; path = Sources/Onboarding/VLCFirstStepsExternalFolderViewController.m; sourceTree = SOURCE_ROOT; };
 		7D9416003008E42500C6171B /* VideoEntities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoEntities.swift; sourceTree = "<group>"; };
 		7D9416043008E88200C6171B /* VideoIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoIntents.swift; sourceTree = "<group>"; };
 		7D94DDC31BF76A26002DE657 /* nb */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; lineEnding = 0; name = nb; path = nb.lproj/Localizable.strings; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.simpleColoring; };
@@ -2574,6 +2570,10 @@
 		7DF04F4C1961F2B8004A5429 /* web-open.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "web-open.png"; path = "Resources/web/web-open.png"; sourceTree = SOURCE_ROOT; };
 		7DF0C8C93026684B00326B65 /* PodcastEpisodeRowCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastEpisodeRowCell.swift; sourceTree = "<group>"; };
 		7DF0C8CD3026687000326B65 /* PodcastEpisodeDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastEpisodeDetailViewController.swift; sourceTree = "<group>"; };
+		7DF1A0012F00000000C0FFEE /* VLCFirstStepsPhotosViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VLCFirstStepsPhotosViewController.h; path = Sources/Onboarding/VLCFirstStepsPhotosViewController.h; sourceTree = SOURCE_ROOT; };
+		7DF1A0022F00000000C0FFEE /* VLCFirstStepsPhotosViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCFirstStepsPhotosViewController.m; path = Sources/Onboarding/VLCFirstStepsPhotosViewController.m; sourceTree = SOURCE_ROOT; };
+		7DF1A0052F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VLCFirstStepsExternalFolderViewController.h; path = Sources/Onboarding/VLCFirstStepsExternalFolderViewController.h; sourceTree = SOURCE_ROOT; };
+		7DF1A0062F00000000C0FFEE /* VLCFirstStepsExternalFolderViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VLCFirstStepsExternalFolderViewController.m; path = Sources/Onboarding/VLCFirstStepsExternalFolderViewController.m; sourceTree = SOURCE_ROOT; };
 		7DF2466E2FCABBA100F38805 /* VLCPhotoLibraryController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCPhotoLibraryController.h; sourceTree = "<group>"; };
 		7DF2466F2FCABBA100F38805 /* VLCPhotoLibraryController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCPhotoLibraryController.m; sourceTree = "<group>"; };
 		7DF383AA1BF206F100D71A5C /* VLCRemoteBrowsingCollectionViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCRemoteBrowsingCollectionViewController.h; sourceTree = "<group>"; };
@@ -3114,6 +3114,8 @@
 				327973492FF79CFB0007E3EC /* TrackView.swift */,
 				3280F8C63001934C00C7162C /* ArtistDetailView.swift */,
 				3280F8CA3001AF8900C7162C /* AlbumDetailView.swift */,
+				32D003C530D4FD6000071C35 /* MarqueeText.swift */,
+				32D0203330D5B34B00698B66 /* SettingsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -3721,7 +3723,6 @@
 		7D0C20B828CA0B2A00CCFFEF /* Editing */ = {
 			isa = PBXGroup;
 			children = (
-				32269B9F2FEE347B00C80FFF /* MoveToRootHeader.swift */,
 				8D2AD4D9227AEE8E00393833 /* AddToCollectionView.xib */,
 				8D2AD4D722786F4000393833 /* AddToCollectionViewController.swift */,
 				6D4756B023607D49005F670E /* EditActions.swift */,
@@ -4145,8 +4146,6 @@
 		7DC7BAA628C8957A00109F28 /* UIKit */ = {
 			isa = PBXGroup;
 			children = (
-				7D2891802C21E3FA00FA2CB7 /* UIStackView+Orientation.h */,
-				7D2891812C21E3FA00FA2CB7 /* UIStackView+Orientation.m */,
 				7DC7BAAC28C8958900109F28 /* CAAnimation+VLCWiggle.h */,
 				7DC7BAA828C8958800109F28 /* CAAnimation+VLCWiggle.m */,
 				7D6972A8304A9F8F00B8261B /* UIApplication+VLCTopViewController.h */,
@@ -4758,6 +4757,9 @@
 				7DCEB1A22FEAC1BC009F9BE4 /* ProgressBarView.swift */,
 				7D9EFBD02FEC540600908225 /* ControlPlayerViewController.swift */,
 				7D8F2C40300F894500C3E042 /* ExtrasControlPlayerView.swift */,
+				32C91C2730D5CCC3005B4FD7 /* TextOnlyPlayerView.swift */,
+				32C91C2930D5CD50005B4FD7 /* ArtworkPlayerView.swift */,
+				32C91C2B30D5CEFD005B4FD7 /* CompactProgressBarView.swift */,
 			);
 			path = ControlPlayerViews;
 			sourceTree = "<group>";
@@ -6310,7 +6312,6 @@
 				7D50C62D2BBD20DF00B9F1A0 /* VLCLocalNetworkServiceBrowserNetService.m in Sources */,
 				7DE6F3BD30A21EA30048DC15 /* MenuButton.swift in Sources */,
 				7DC27E98305684C100D33BEE /* ValueStepperView.swift in Sources */,
-				7D274D592D2AEDE100ADDC41 /* UIStackView+Orientation.m in Sources */,
 				7D69051530A36B5F00D1B543 /* CollectionArtworkViewController.swift in Sources */,
 				7D50C62F2BBD20DF00B9F1A0 /* SortModel.swift in Sources */,
 				7D50C6302BBD20DF00B9F1A0 /* VLCProgressView.m in Sources */,
@@ -6322,7 +6323,6 @@
 				7D6972B3304AA15100B8261B /* VLCURLAuthenticationHandler.m in Sources */,
 				7D50C6352BBD20DF00B9F1A0 /* VLCMarqueeLabel.swift in Sources */,
 				7DC27E9F305686B200D33BEE /* PlaybackDelayView.swift in Sources */,
-				32269BA12FEE347B00C80FFF /* MoveToRootHeader.swift in Sources */,
 				7D50C6362BBD20DF00B9F1A0 /* VLCDonationCreditCardViewController.m in Sources */,
 				7D50C6372BBD20DF00B9F1A0 /* VLCOpenSubtitlesDownloader.m in Sources */,
 				7D50C6382BBD20DF00B9F1A0 /* UIImage+TintColor.swift in Sources */,
@@ -6763,13 +6763,11 @@
 				8D9F1F9F24938B680074BDBB /* VideoPlayerViewController.swift in Sources */,
 				7DAEFFC42D62445800C9D114 /* UIScreen+Brightness.swift in Sources */,
 				7DB40A9D28C77B8900EDACA0 /* VLCHTTPFileDownloader.m in Sources */,
-				32269BA22FEE347B00C80FFF /* MoveToRootHeader.swift in Sources */,
 				7D3784C0183A9938009EE944 /* VLCLinearProgressIndicator.m in Sources */,
 				41CD695D1A29D72600E60BCE /* VLCBoxTableViewController.m in Sources */,
 				7D50F92630112C9800005A38 /* VLCRadioFavoriteMenu.m in Sources */,
 				DD3EFF4F1BDEBCE500B68579 /* VLCPlexParser.m in Sources */,
 				8F67A5912A34E820005A8AC1 /* HistoryModel.swift in Sources */,
-				7D2891822C21E3FA00FA2CB7 /* UIStackView+Orientation.m in Sources */,
 				D97244F42F1558E700473C4B /* MLWidgetBridge.swift in Sources */,
 				41CD695C1A29D72600E60BCE /* VLCBoxController.m in Sources */,
 				32D467722FB6A68C0074F2B5 /* VLCWatchConnectivityService.swift in Sources */,
@@ -7048,7 +7046,6 @@
 				7D69050F30A36B2E00D1B543 /* UINavigationController+CollectionCategory.swift in Sources */,
 				7DA514912EF82B63000C9995 /* VLCSubscription.m in Sources */,
 				7D926C0F2F7691A9005FAF2B /* GameControllerManager.swift in Sources */,
-				32269BA02FEE347B00C80FFF /* MoveToRootHeader.swift in Sources */,
 				7DA514922EF82B63000C9995 /* VLCPCloudViewController.swift in Sources */,
 				7D1E8F30300E7FC20014A118 /* VLCRadioCountry.m in Sources */,
 				7D0525A130C0695000EE674F /* SeasonalTheming.swift in Sources */,
@@ -7152,7 +7149,6 @@
 				7DA514DA2EF82B63000C9995 /* VLCBoxTableViewController.m in Sources */,
 				7DA514DB2EF82B63000C9995 /* VLCPlexParser.m in Sources */,
 				7DA514DC2EF82B63000C9995 /* HistoryModel.swift in Sources */,
-				7DA514DD2EF82B63000C9995 /* UIStackView+Orientation.m in Sources */,
 				D97244F62F15597A00473C4B /* MLWidgetBridge.swift in Sources */,
 				7D42687830A47D3A00D73259 /* PlayerViewController+MoreOptionsMenu.swift in Sources */,
 				7D4BE4F5301A3D1300277F3E /* VLCSavedServerList.m in Sources */,
@@ -7334,6 +7330,7 @@
 				7DB189F9300A4C33004AF8F3 /* RadioView.swift in Sources */,
 				BE4D24822E32C10700434D7A /* APLog.swift in Sources */,
 				3217BE752FCFD5EA006D75BC /* FileManager+DeleteMediaFolder.swift in Sources */,
+				32C91C2A30D5CD50005B4FD7 /* ArtworkPlayerView.swift in Sources */,
 				7D9EFBD72FED1E5D00908225 /* RadioStation.swift in Sources */,
 				7D39B6E23005356700D95829 /* VLCMigrationCursor.m in Sources */,
 				BE4D24802E32BA8900434D7A /* MediaLibraryService.swift in Sources */,
@@ -7360,9 +7357,11 @@
 				321B3B4A2FB6B884007E4E8A /* CommandView.swift in Sources */,
 				BE4D24832E32C11400434D7A /* URL+isExcludedFromBackup.swift in Sources */,
 				BE4D247F2E32BA8300434D7A /* VLCMLMedia+App.m in Sources */,
+				32C91C2830D5CCC3005B4FD7 /* TextOnlyPlayerView.swift in Sources */,
 				328BB88B2FCE692F00E1FE19 /* VLCPlaybackService+MediaLibrary.m in Sources */,
 				7DCEB1A32FEAC1BC009F9BE4 /* ProgressBarView.swift in Sources */,
 				BE4D24952E43C28100434D7A /* MediaLibraryBaseModel.swift in Sources */,
+				32D0203430D5B34B00698B66 /* SettingsView.swift in Sources */,
 				3217BE732FCFD54B006D75BC /* AudioCollectionModel.swift in Sources */,
 				327973352FF62F790007E3EC /* AlbumListView.swift in Sources */,
 				BE4D24902E3BFB9D00434D7A /* VLCMediaFileDiscoverer.m in Sources */,
@@ -7375,6 +7374,7 @@
 				7D9EFBDE2FED30A200908225 /* RadioPlayingAnimationElementView.swift in Sources */,
 				BE4D24942E43C21300434D7A /* MediaModel.swift in Sources */,
 				BEB724ED2E56032E002A9729 /* CustomSwiftUIDialogProvider.swift in Sources */,
+				32C91C2C30D5CEFD005B4FD7 /* CompactProgressBarView.swift in Sources */,
 				32F050152FEBA42100FE4890 /* MLSyncManager.swift in Sources */,
 				32F264452FB50E0D0046437D /* VLCWatchMessage.swift in Sources */,
 				3282659F2FECABD700D3A097 /* MLSyncState.swift in Sources */,
@@ -7389,6 +7389,7 @@
 				7DB88E09302A3F3400795DF9 /* LiquidGlassStyleExtension.swift in Sources */,
 				328BB88D2FCE7CFF00E1FE19 /* VLCMLMedia+Podcast.m in Sources */,
 				BE4D24812E32C0E400434D7A /* Observable.swift in Sources */,
+				32D003C630D4FD6000071C35 /* MarqueeText.swift in Sources */,
 				7D8F2C41300F894500C3E042 /* ExtrasControlPlayerView.swift in Sources */,
 				321B3B562FB6BCFB007E4E8A /* SessionTransfer.swift in Sources */,
 				BE4D24842E32C12800434D7A /* URL+isHidden.swift in Sources */,
@@ -7638,7 +7639,6 @@
 				7D685AA41AAF7472006CD82A /* pt-PT */,
 				7D685AA91AAF7488006CD82A /* pt-BR */,
 				7D94DDC31BF76A26002DE657 /* nb */,
-				41BBDCBC1F3BAD2E00B89A9C /* Base */,
 				41873037228F09BF00F7D8B7 /* sc */,
 				41873033228F02A700F7D8B7 /* is */,
 				4187303D228F0E8300F7D8B7 /* co */,
@@ -8064,7 +8064,7 @@
 				CODE_SIGN_ENTITLEMENTS = Resources/tvOS/VLC.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 735;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -8111,7 +8111,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 735;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -8157,7 +8157,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 735;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -8207,7 +8207,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -8258,7 +8258,7 @@
 				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -8310,7 +8310,7 @@
 				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -8357,7 +8357,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 715;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8413,7 +8413,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 715;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8470,7 +8470,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 715;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8629,7 +8629,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 729;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8678,7 +8678,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 729;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8728,7 +8728,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 735;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8781,7 +8781,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 735;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8836,7 +8836,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 735;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -8894,7 +8894,7 @@
 				CODE_SIGN_ENTITLEMENTS = Sources/ShareExtension/VLCShareExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -8912,7 +8912,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.shareextension";
@@ -8941,7 +8941,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -8960,7 +8960,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.shareextension";
@@ -8989,7 +8989,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -9008,7 +9008,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.shareextension";
@@ -9080,7 +9080,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 729;
+				CURRENT_PROJECT_VERSION = 745;
 				DEAD_CODE_STRIPPING = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
@@ -9134,7 +9134,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -9156,7 +9156,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.watchos";
@@ -9191,7 +9191,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_DEBUG_DYLIB = NO;
@@ -9213,7 +9213,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.watchos";
@@ -9246,7 +9246,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_DEBUG_DYLIB = NO;
@@ -9268,7 +9268,7 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.watchos";
@@ -9302,7 +9302,7 @@
 				CODE_SIGN_ENTITLEMENTS = MediaLibraryWidgetExtensionDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -9320,7 +9320,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.MediaLibraryWidget";
@@ -9355,7 +9355,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -9374,7 +9374,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.MediaLibraryWidget";
@@ -9406,7 +9406,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 745;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 75GAHG3SZQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -9425,7 +9425,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_IDENTIFIER_PREFIX}.vlc-ios.MediaLibraryWidget";
@@ -9569,7 +9569,7 @@
 			repositoryURL = "https://code.videolan.org/videolan/VLCMediaLibraryKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = "0.15.0-b4";
+				version = "0.15.0-b6";
 			};
 		};
 		7D1E8F02300E44960014A118 /* XCRemoteSwiftPackageReference "GRKArrayDiff" */ = {
@@ -9593,7 +9593,7 @@
 			repositoryURL = "https://code.videolan.org/videolan/VLCKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = "4.0.0-a26";
+				version = "4.0.0-b1";
 			};
 		};
 		7DE88F7D300E413200C3F238 /* XCRemoteSwiftPackageReference "InAppSettingsKit" */ = {

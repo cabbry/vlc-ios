@@ -21,14 +21,13 @@
     VLCDialogProvider *_dialogProvider;
     VLCCustomDialogRendererHandler *_customDialogHandler;
     VLCMediaParser *_mediaParser;
+    BOOL _loginCancelled;
 }
 
 @property (nonatomic) VLCMedia *rootMedia;
 @property (nonatomic) VLCMediaList *mediaList;
 @property (nonatomic) NSMutableArray<id<VLCNetworkServerBrowserItem>> *mutableItems;
 @property (nonatomic, readonly) NSDictionary *mediaOptions;
-
-+ (void)setupSharedLibraryLoggers;
 
 @end
 @implementation VLCNetworkServerBrowserVLCMedia
@@ -57,8 +56,6 @@
         [mediaOptionsNoFilter setObject:@" " forKey:@":ignore-filetypes"];
         _mediaOptions = [mediaOptionsNoFilter copy];
 
-        [VLCNetworkServerBrowserVLCMedia setupSharedLibraryLoggers];
-
         _dialogProvider = [[VLCDialogProvider alloc] initWithLibrary:[VLCLibrary sharedLibrary] customUI:YES];
         _customDialogHandler = [[VLCCustomDialogRendererHandler alloc]
                                 initWithDialogProvider:_dialogProvider];
@@ -73,15 +70,6 @@
     return self;
 }
 
-/* browsing runs on the shared library, which never gets the player's loggers */
-+ (void)setupSharedLibraryLoggers
-{
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        [VLCLibrary sharedLibrary].loggers = [VLCPlaybackService debugLoggers];
-    });
-}
-
 - (void)dealloc
 {
     [_mediaParser cancelParsingForMedia:_rootMedia];
@@ -89,6 +77,10 @@
 
 - (void)customDialogCompletionHandlerWithStatus:(VLCCustomDialogRendererHandlerCompletionType)status
 {
+    if (status == VLCCustomDialogRendererHandlerCompletionTypeCancel ||
+        status == VLCCustomDialogRendererHandlerCompletionTypeStop) {
+        _loginCancelled = YES;
+    }
     if (status == VLCCustomDialogRendererHandlerCompletionTypeStop) {
         [_mediaParser cancelParsingForMedia:_rootMedia];
     }
@@ -124,6 +116,8 @@
 }
 
 - (void)update {
+    _loginCancelled = NO;
+    [VLCPlaybackService updateDebugLoggersOfLibrary:[VLCLibrary sharedLibrary]];
     int ret = [_mediaParser queueMedia:self.rootMedia options:VLCMediaParse];
     if (ret == -1) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -145,38 +139,6 @@
     return _rootMedia.parsedStatus;
 }
 
-/* DEBUG (fork only): the alert is the only channel that reaches a device without Xcode */
-- (NSString *)debugFailureDescriptionForStatus:(VLCMediaParsedStatus)status media:(VLCMedia *)media
-{
-    NSMutableString *description = [NSMutableString string];
-    [description appendFormat:@"status %u\n", (unsigned)status];
-    [description appendFormat:@"url %@\n", media.url.absoluteString ?: @"(none)"];
-
-    NSString *keyPath = self.mediaOptions[@"sftp-privatekey"];
-    if (keyPath.length == 0) {
-        [description appendString:@"no sftp-privatekey option"];
-        return description;
-    }
-
-    NSFileManager *fileManager = [NSFileManager defaultManager];
-    NSDictionary *attributes = [fileManager attributesOfItemAtPath:keyPath error:nil];
-    [description appendFormat:@"private %@ %@ b %@\n",
-     keyPath.lastPathComponent,
-     attributes[NSFileSize] ?: @"-",
-     [fileManager isReadableFileAtPath:keyPath] ? @"readable" : @"UNREADABLE"];
-
-    NSString *publicKeyPath = [keyPath stringByAppendingPathExtension:@"pub"];
-    NSDictionary *publicAttributes = [fileManager attributesOfItemAtPath:publicKeyPath error:nil];
-    NSString *publicKey = [NSString stringWithContentsOfFile:publicKeyPath
-                                                    encoding:NSUTF8StringEncoding
-                                                       error:nil];
-    [description appendFormat:@"public %@ b %@",
-     publicAttributes[NSFileSize] ?: @"MISSING",
-     [[publicKey componentsSeparatedByString:@" "] firstObject] ?: @"-"];
-
-    return description;
-}
-
 #pragma mark - media delegate
 
 - (void)mediaDidChangeSubitems:(VLCMedia *)aMedia
@@ -192,25 +154,21 @@
     dispatch_async(dispatch_get_main_queue(), ^{
         [self _rebuildItemList];
 
-        if (self.mediaList.count != 0) {
-            [self.delegate networkServerBrowserDidUpdate:self];
-            return;
-        }
-
-        /* a failed listing ends up here just like an empty one, so tell them apart */
         VLCMediaParsedStatus status = aMedia.parsedStatus;
-        if (status == VLCMediaParsedStatusFailed || status == VLCMediaParsedStatusTimeout) {
-            NSDictionary *userInfo = @{NSLocalizedDescriptionKey:
-                                           [self debugFailureDescriptionForStatus:status media:aMedia]};
+        BOOL failed = status == VLCMediaParsedStatusFailed || status == VLCMediaParsedStatusTimeout;
+        if (failed && !self->_loginCancelled) {
             NSError *error = [NSError errorWithDomain:NSURLErrorDomain
                                                  code:NSURLErrorCannotConnectToHost
-                                             userInfo:userInfo];
+                                             userInfo:nil];
             [self.delegate networkServerBrowser:self requestDidFailWithError:error];
-            return;
         }
 
-        if ([self.delegate respondsToSelector:@selector(networkServerBrowserEndParsing:)]) {
-            [self.delegate networkServerBrowserEndParsing:self];
+        if (self.mediaList.count != 0) {
+            [self.delegate networkServerBrowserDidUpdate:self];
+        } else {
+            if ([self.delegate respondsToSelector:@selector(networkServerBrowserEndParsing:)]) {
+                [self.delegate networkServerBrowserEndParsing:self];
+            }
         }
     });
 }

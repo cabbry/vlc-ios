@@ -38,6 +38,7 @@
     self.controller.delegate = self;
 
     self.navigationItem.titleView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"OneDriveWhite"]];
+    self.navigationItem.titleView.contentMode = UIViewContentModeScaleAspectFit;
 
     [self.cloudStorageLogo setImage:[UIImage imageNamed:@"OneDriveWhite"]];
 
@@ -132,7 +133,8 @@
             NSInteger positionIndex = 0;
             VLCMedia *mediaToPlay = [VLCMedia mediaWithURL:url];
             mediaToPlay = [_oneDriveController setMediaNameMetadata:mediaToPlay withName:selectedItem.name];
-            if (![[NSUserDefaults standardUserDefaults] boolForKey:kVLCAutomaticallyPlayNextItem]) {
+            VLCPlayNextItemMode playNextItemMode = [[NSUserDefaults standardUserDefaults] integerForKey:kVLCPlayNextItemMode];
+            if (playNextItemMode == VLCPlayNextItemModePlaylistsOnly || playNextItemMode == VLCPlayNextItemModeNever) {
                 mediaList = [[VLCMediaList alloc] initWithArray:@[mediaToPlay]];
                 subtitlePath = [_oneDriveController configureSubtitleWithFileName:selectedItem.name
                                                                       folderItems:items];

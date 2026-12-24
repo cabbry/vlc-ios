@@ -53,7 +53,17 @@ class VideoPlayerViewController: PlayerViewController {
 
     @objc override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         get { return self.orientations }
-        set { self.orientations = newValue }
+        set {
+            self.orientations = newValue
+#if os(iOS)
+            // UIKit caches the supported orientations, it has to be notified when they change.
+            if #available(iOS 16.0, *) {
+                setNeedsUpdateOfSupportedInterfaceOrientations()
+            } else {
+                UIViewController.attemptRotationToDeviceOrientation()
+            }
+#endif
+        }
     }
 
     override var prefersHomeIndicatorAutoHidden: Bool {
@@ -423,7 +433,7 @@ class VideoPlayerViewController: PlayerViewController {
         super.viewWillAppear(animated)
         playbackService.delegate = self
         playbackService.recoverPlaybackState()
-        navigationController?.navigationBar.isHidden = true
+        navigationController?.isNavigationBarHidden = true
         mediaScrubProgressBar.updateInterfacePosition()
 
         setControlsHidden(false, animated: false)
@@ -475,6 +485,8 @@ class VideoPlayerViewController: PlayerViewController {
         setupForMediaProjection()
 
         gameControllerManager.startMonitoring()
+
+        applyRotationLockSettingIfNeeded()
     }
 
     override func viewWillLayoutSubviews() {
@@ -613,7 +625,7 @@ class VideoPlayerViewController: PlayerViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationController?.navigationBar.isHidden = true
+        navigationController?.isNavigationBarHidden = true
         setupViews()
         setupAccessibility()
         setupConstraints()
@@ -1038,6 +1050,16 @@ class VideoPlayerViewController: PlayerViewController {
         if mediaHasProjection {
             deviceMotion.startDeviceMotion()
         }
+    }
+
+    private func applyRotationLockSettingIfNeeded() {
+        guard UserDefaults.standard.bool(forKey: kVLCSettingRotationLock),
+              view.window != nil,
+              supportedInterfaceOrientations == .allButUpsideDown else {
+            return
+        }
+
+        videoPlayerControls.handleRotationLockButton(videoPlayerControls)
     }
 
     // MARK: - Accessibility
@@ -1493,6 +1515,8 @@ class VideoPlayerViewController: PlayerViewController {
         mediaNavigationBar.favoriteButton.isEnabled = enabled
         mediaNavigationBar.queueButton.isEnabled = enabled
 #if os(iOS)
+        mediaNavigationBar.deviceButton.isEnabled = enabled
+        mediaNavigationBar.pictureInPictureButton.isEnabled = enabled
         mediaNavigationBar.airplayRoutePickerView.isUserInteractionEnabled = enabled
         mediaNavigationBar.airplayRoutePickerView.alpha = !enabled ? 0.5 : 1
 #endif
@@ -1575,8 +1599,7 @@ extension VideoPlayerViewController {
             resetABRepeat()
         }
 
-        let media = playbackService.currentlyPlayingLibraryMedia
-        if let media = media, currentState == .opening &&
+        if let media = playbackService.currentlyPlayingLibraryMedia, currentState == .opening &&
             (media.type() == .audio && playbackService.numberOfVideoTracks == 0),
            presentingViewController != nil {
             // This media is audio only and can be played with the Audio Player.
@@ -1584,11 +1607,7 @@ extension VideoPlayerViewController {
             return
         }
 
-        if media == nil || media?.isExternalMedia() == true,
-           currentState == .playing,
-           playbackService.numberOfVideoTracks == 0,
-           !playbackService.playAsAudio,
-           presentingViewController != nil {
+        if shouldSwitchToAudioPlayer {
             // This stream turned out to be audio only and can be played with the Audio Player.
             delegate?.videoPlayerViewControllerShouldSwitchPlayer(self)
             return
@@ -1600,15 +1619,28 @@ extension VideoPlayerViewController {
 
         if currentState == .opening {
             updateAudioInterface(with: playbackService.metadata)
-            if UserDefaults.standard.bool(forKey: kVLCSettingRotationLock) {
-                videoPlayerControls.handleRotationLockButton(videoPlayerControls)
-            }
+            applyRotationLockSettingIfNeeded()
         }
 
         if currentState == .stopped {
             supportedInterfaceOrientations = .allButUpsideDown
             videoPlayerControls.rotationLockButton.tintColor = .white
         }
+    }
+
+    func mediaPlayerTrackAdded(_ trackType: VLCMedia.TrackType, for playbackService: PlaybackService) {
+        if trackType == .audio, shouldSwitchToAudioPlayer {
+            delegate?.videoPlayerViewControllerShouldSwitchPlayer(self)
+        }
+    }
+
+    private var shouldSwitchToAudioPlayer: Bool {
+        return playbackService.mediaPlayerState == .playing
+            && (playbackService.currentlyPlayingLibraryMedia?.isExternalMedia() ?? true)
+            && !playbackService.playAsAudio
+            && presentingViewController != nil
+            && playbackService.numberOfVideoTracks == 0
+            && !playbackService.audioTracks.isEmpty
     }
 
     func playbackServiceDidSwitchAspectRatio(_ aspectRatio: Int) {

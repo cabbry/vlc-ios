@@ -58,7 +58,6 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
     return field.type == VLCNetworkServerLoginInformationFieldTypeFile ? field : nil;
 }
 
-/* file fields are picked, not typed, so the keyboard skips them */
 - (BOOL)hasTypedFieldFromAdditionalFieldIndex:(NSUInteger)index
 {
     NSArray <VLCNetworkServerLoginInformationField *> *additionalFields = self.loginInformation.additionalFields;
@@ -129,7 +128,6 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
             labelString     = field.localizedLabel;
             returnKeyType   = [self hasTypedFieldFromAdditionalFieldIndex:additionalFieldRow + 1] ? UIReturnKeyNext : UIReturnKeyDone;
             if (field.type == VLCNetworkServerLoginInformationFieldTypeFile) {
-                /* the file name is the protocol's own, so only tell whether one is set */
                 valueString = field.textValue.length > 0 ? field.localizedLabel : nil;
                 isFileField = YES;
             }

@@ -53,6 +53,8 @@ currentMediaHasTrackToChooseFrom:(BOOL)currentMediaHasTrackToChooseFrom
              forPlaybackService:(VLCPlaybackService *)playbackService;
 - (void)mediaPlayerBufferingChanged:(float)progress
                  forPlaybackService:(VLCPlaybackService *)playbackService;
+- (void)mediaPlayerTrackAdded:(VLCMediaTrackType)trackType
+           forPlaybackService:(VLCPlaybackService *)playbackService;
 - (void)prepareForMediaPlayback:(VLCPlaybackService *)playbackService;
 - (void)showStatusMessage:(NSString *)statusMessage;
 - (void)displayMetadataForPlaybackService:(VLCPlaybackService *)playbackService
@@ -144,7 +146,7 @@ NS_SWIFT_NAME(PlaybackService)
 
 + (VLCPlaybackService *)sharedInstance;
 + (void)migrateToRelativePreampLevel;
-+ (NSArray *)debugLoggers;
++ (void)updateDebugLoggersOfLibrary:(VLCLibrary *)library;
 - (VLCTime *)playedTime;
 #pragma mark - playback
 - (void)startPlayback;
@@ -180,13 +182,13 @@ NS_SWIFT_NAME(PlaybackService)
 - (void)syncVideoSubtitleState;
 - (void)selectTitleAtIndex:(NSInteger)index;
 - (void)selectChapterAtIndex:(NSInteger)index;
-- (void)setAudioPassthrough:(BOOL)shouldPass;
 - (void)switchAspectRatio:(BOOL)toggleFullScreen;
 - (void)setCurrentAspectRatio:(NSInteger)currentAspectRatio;
 
 - (void)playItemAtIndex:(NSUInteger)index;
 
 - (NSUInteger)appendMedia:(VLCMedia *)media;
+- (void)rebuildShuffledListIfEmpty;
 - (NSString *)queueTitleForMedia:(VLCMedia *)media
                     libraryMedia:(nullable VLCMLMedia *)libraryMedia
                     libraryTitle:(nullable NSString *)libraryTitle
@@ -213,6 +215,7 @@ NS_SWIFT_NAME(PlaybackService)
 - (void)performNavigationAction:(VLCMediaPlaybackNavigationAction)action;
 - (void)playMediaList:(VLCMediaList *)mediaList firstIndex:(NSInteger)index subtitlesFilePath:(nullable NSString *)subsFilePath;
 - (void)playMediaList:(VLCMediaList *)mediaList firstIndex:(NSInteger)index subtitlesFilePath:(nullable NSString *)subsFilePath completion:(void (^ __nullable)(BOOL success))completion;
+- (void)addHTTPAuthToken:(NSString *)token forOrigin:(NSURL *)origin;
 - (void)addAudioToCurrentPlaybackFromURL:(NSURL *)audioURL;
 - (void)addSubtitlesToCurrentPlaybackFromURL:(NSURL *)subtitleURL;
 

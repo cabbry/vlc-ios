@@ -195,13 +195,13 @@
 		</dict>
 		<dict>
 			<key>Key</key>
-			<string>AutomaticallyPlayNextItem</string>
+			<string>PlayNextItemMode</string>
 			<key>Title</key>
 			<string>SETTINGS_NETWORK_PLAY_ALL</string>
 			<key>Type</key>
 			<string>PSMultiValueSpecifier</string>
 			<key>DefaultValue</key>
-			<false/>
+			<integer>0</integer>
 		</dict>
 		<dict>
 			<key>DefaultValue</key>
@@ -691,9 +691,9 @@
 			<key>Title</key>
 			<string>SETTINGS_SUBTITLES_FONTSIZE</string>
 			<key>Key</key>
-			<string>quartztext-rel-fontsize</string>
+			<string>sub-text-scale</string>
 			<key>DefaultValue</key>
-			<string>16</string>
+			<real>1</real>
 			<key>Titles</key>
 			<array>
 				<string>SETTINGS_SUBTITLES_FONTSIZE_SMALLEST</string>
@@ -704,11 +704,11 @@
 			</array>
 			<key>Values</key>
 			<array>
-				<string>20</string>
-				<string>18</string>
-				<string>16</string>
-				<string>12</string>
-				<string>6</string>
+				<real>0.5</real>
+				<real>0.75</real>
+				<real>1</real>
+				<real>1.25</real>
+				<real>1.5</real>
 			</array>
 		</dict>
 		<dict>

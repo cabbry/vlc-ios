@@ -23,11 +23,7 @@ NSString *const VLCNetworkServerProtocolIdentifierSFTP = @"SFTP";
 {
     VLCNetworkServerLoginInformation *login = [[VLCNetworkServerLoginInformation alloc] init];
     login.protocolIdentifier = VLCNetworkServerProtocolIdentifierSFTP;
-    VLCNetworkServerLoginInformationField *privateKeyField = [[VLCNetworkServerLoginInformationField alloc] initWithType:VLCNetworkServerLoginInformationFieldTypeFile
-                                                                                                              identifier:VLCSFTPPrivateKeyFieldIdentifier
-                                                                                                                   label:NSLocalizedString(@"SFTP_PRIVATE_KEY_OPTIONAL", nil)
-                                                                                                               textValue:nil];
-    login.additionalFields = @[privateKeyField];
+    login.additionalFields = [VLCSFTPPrivateKeyStore loginFields];
 
     [VLCNetworkServerLoginInformation registerTemplateLoginInformation:login];
 }
@@ -43,7 +39,7 @@ NSString *const VLCNetworkServerProtocolIdentifierSFTP = @"SFTP";
     return [self SFTPNetworkServerBrowserWithURL:url
                                         username:login.username
                                         password:login.password
-                                  privateKeyPath:[[VLCSFTPPrivateKeyStore sharedStore] pathForKeyOfLogin:login]];
+                                  privateKeyPath:[VLCSFTPPrivateKeyStore temporaryPathForKeyOfLogin:login]];
 }
 
 + (instancetype)SFTPNetworkServerBrowserWithURL:(NSURL *)url username:(NSString *)username password:(NSString *)password privateKeyPath:(NSString *)privateKeyPath
