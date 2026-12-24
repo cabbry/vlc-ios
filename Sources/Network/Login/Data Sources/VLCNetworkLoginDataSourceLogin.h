@@ -27,6 +27,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)saveLoginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource;
 - (void)connectLoginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource;
 - (void)canConnect:(BOOL)boolValue;
+@optional
+- (void)loginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource didSelectFileField:(VLCNetworkServerLoginInformationField *)field;
 @end
 
 NS_ASSUME_NONNULL_END

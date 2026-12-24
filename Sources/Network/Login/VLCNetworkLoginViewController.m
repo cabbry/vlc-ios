@@ -20,7 +20,10 @@
 #import "VLCNetworkLoginDataSourceLogin.h"
 #import "VLCNetworkLoginDataSourceSavedLogins.h"
 #import "VLCNetworkServerLoginInformation.h"
+#import "VLCSFTPPrivateKeyStore.h"
 #import "VLC-Swift.h"
+
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 // for protocol identifier
 #import "VLCLocalNetworkServiceBrowserPlex.h"
@@ -30,7 +33,7 @@
 #import "VLCLocalNetworkServiceBrowserDSM.h"
 #import "VLCLocalNetworkServiceBrowserNFS.h"
 
-@interface VLCNetworkLoginViewController () <UITextFieldDelegate, VLCNetworkLoginDataSourceProtocolDelegate, VLCNetworkLoginDataSourceLoginDelegate, VLCNetworkLoginDataSourceSavedLoginsDelegate>
+@interface VLCNetworkLoginViewController () <UITextFieldDelegate, UIDocumentPickerDelegate, VLCNetworkLoginDataSourceProtocolDelegate, VLCNetworkLoginDataSourceLoginDelegate, VLCNetworkLoginDataSourceSavedLoginsDelegate>
 
 @property (nonatomic) VLCNetworkLoginDataSource *dataSource;
 @property (nonatomic) VLCNetworkLoginDataSourceProtocol *protocolDataSource;
@@ -267,6 +270,49 @@
     self.navigationItem.rightBarButtonItem.enabled = boolValue;
 }
 
+- (void)loginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource didSelectFileField:(VLCNetworkServerLoginInformationField *)field
+{
+    VLCNetworkServerLoginInformation *login = dataSource.loginInformation;
+    if (![login.protocolIdentifier isEqualToString:VLCNetworkServerProtocolIdentifierSFTP]) {
+        return;
+    }
+
+    [self.view endEditing:YES];
+    if (field.textValue.length == 0) {
+        [self presentPrivateKeyPicker];
+        return;
+    }
+
+    __weak typeof(self) weakSelf = self;
+    VLCAlertButton *replaceButton = [[VLCAlertButton alloc] initWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_REPLACE", nil)
+                                                                   action:^(UIAlertAction *action) {
+        [weakSelf presentPrivateKeyPicker];
+    }];
+    VLCAlertButton *removeButton = [[VLCAlertButton alloc] initWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_REMOVE", nil)
+                                                                   style:UIAlertActionStyleDestructive
+                                                                  action:^(UIAlertAction *action) {
+        [VLCSFTPPrivateKeyStore removeKeyFromLogin:login];
+        [weakSelf.tableView reloadData];
+    }];
+    VLCAlertButton *cancelButton = [[VLCAlertButton alloc] initWithTitle:NSLocalizedString(@"BUTTON_CANCEL", nil)
+                                                                   style:UIAlertActionStyleCancel
+                                                                  action:nil];
+
+    [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY", nil)
+                                         errorMessage:nil
+                                       viewController:self
+                                        buttonsAction:@[replaceButton, removeButton, cancelButton]];
+}
+
+- (void)presentPrivateKeyPicker
+{
+    UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeItem]
+                                                                                                         asCopy:YES];
+    picker.delegate = self;
+    picker.allowsMultipleSelection = YES;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
 - (BOOL)protocolSelected
 {
     if (self.protocolDataSource.protocol == VLCServerProtocolUndefined) {
@@ -277,6 +323,50 @@
         return NO;
     }
     return YES;
+}
+
+#pragma mark - UIDocumentPickerDelegate
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
+{
+    NSURL *privateKeyURL = nil;
+    NSURL *publicKeyURL = nil;
+    NSUInteger privateKeyCount = 0;
+    NSUInteger publicKeyCount = 0;
+    for (NSURL *url in urls) {
+        if ([url.pathExtension isEqualToString:@"pub"]) {
+            publicKeyURL = url;
+            publicKeyCount++;
+        } else {
+            privateKeyURL = url;
+            privateKeyCount++;
+        }
+    }
+
+    NSError *error = nil;
+    BOOL imported = NO;
+    NSString *failureMessage = nil;
+    if (privateKeyCount > 1 || publicKeyCount > 1) {
+        failureMessage = NSLocalizedString(@"SFTP_PRIVATE_KEY_PICK_ONE_PAIR", nil);
+    } else if (privateKeyURL) {
+        imported = [VLCSFTPPrivateKeyStore importPrivateKeyAtURL:privateKeyURL
+                                                    publicKeyURL:publicKeyURL
+                                                       intoLogin:self.loginDataSource.loginInformation
+                                                           error:&error];
+    }
+
+    for (NSURL *url in urls) {
+        [[NSFileManager defaultManager] removeItemAtURL:url error:nil];
+    }
+
+    if (!imported) {
+        [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_IMPORT_FAILED", nil)
+                                             errorMessage:failureMessage ?: error.localizedDescription ?: NSLocalizedString(@"SFTP_PRIVATE_KEY_NOT_A_KEY", nil)
+                                           viewController:self];
+        return;
+    }
+
+    [self.tableView reloadData];
 }
 
 #pragma mark - VLCNetworkLoginDataSourceSavedLoginsDelegate
