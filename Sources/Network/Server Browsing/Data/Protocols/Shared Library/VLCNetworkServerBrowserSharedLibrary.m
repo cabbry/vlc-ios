@@ -46,6 +46,16 @@
 
 - (void)sharedLibraryDataProcessings:(NSArray *)result
 {
+    // there is no result when the download failed
+    if (!result) {
+        NSError *error = [NSError errorWithDomain:NSURLErrorDomain
+                                             code:NSURLErrorCannotConnectToHost
+                                         userInfo:nil];
+        [self.delegate networkServerBrowser:self requestDidFailWithError:error];
+        [self.delegate networkServerBrowserDidUpdate:self];
+        return;
+    }
+
     _title = [result.firstObject objectForKey:@"libTitle"];
 
     NSMutableArray *items = [NSMutableArray array];

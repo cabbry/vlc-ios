@@ -82,7 +82,7 @@ static NSString * const VLCSearchableServerBrowsingTVViewControllerSectionHeader
 
 - (void)networkServerBrowser:(id<VLCNetworkServerBrowser>)networkBrowser requestDidFailWithError:(NSError *)error
 {
-    if (self.searchController.active) {
+    if (self.searchController.active && !self.reloadingAutomatically) {
         [self.searchBrowser networkServerBrowser:networkBrowser requestDidFailWithError:error];
     } else {
         [super networkServerBrowser:networkBrowser requestDidFailWithError:error];
