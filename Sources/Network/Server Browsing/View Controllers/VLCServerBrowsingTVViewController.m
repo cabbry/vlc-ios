@@ -25,7 +25,6 @@
 {
     UIActivityIndicatorView *_activityIndicator;
     VLCFavoriteService *_favoriteService;
-    BOOL _reloadingAutomatically;
 }
 @property (nonatomic) VLCServerBrowsingController *browsingController;
 @property (nonatomic) NSArray<id <VLCNetworkServerBrowserItem>> *items;

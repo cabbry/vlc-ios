@@ -21,7 +21,7 @@
     VLCDialogProvider *_dialogProvider;
     VLCCustomDialogRendererHandler *_customDialogHandler;
     VLCMediaParser *_mediaParser;
-    BOOL _loginCancelled;
+    BOOL _cancelledByUser;
 }
 
 @property (nonatomic) VLCMedia *rootMedia;
@@ -79,7 +79,7 @@
 {
     if (status == VLCCustomDialogRendererHandlerCompletionTypeCancel ||
         status == VLCCustomDialogRendererHandlerCompletionTypeStop) {
-        _loginCancelled = YES;
+        _cancelledByUser = YES;
     }
     if (status == VLCCustomDialogRendererHandlerCompletionTypeStop) {
         [_mediaParser cancelParsingForMedia:_rootMedia];
@@ -116,7 +116,7 @@
 }
 
 - (void)update {
-    _loginCancelled = NO;
+    _cancelledByUser = NO;
     [VLCPlaybackService updateDebugLoggersOfLibrary:[VLCLibrary sharedLibrary]];
     int ret = [_mediaParser queueMedia:self.rootMedia options:VLCMediaParse];
     if (ret == -1) {
@@ -156,7 +156,7 @@
 
         VLCMediaParsedStatus status = aMedia.parsedStatus;
         BOOL failed = status == VLCMediaParsedStatusFailed || status == VLCMediaParsedStatusTimeout;
-        if (failed && !self->_loginCancelled) {
+        if (failed && !self->_cancelledByUser) {
             NSError *error = [NSError errorWithDomain:NSURLErrorDomain
                                                  code:NSURLErrorCannotConnectToHost
                                              userInfo:nil];
