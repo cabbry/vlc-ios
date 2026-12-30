@@ -135,6 +135,8 @@
 
 - (void)networkServerBrowserDidUpdate:(id<VLCNetworkServerBrowser>)networkBrowser
 {
+    self.filteredItems = nil;
+    self.filteredMediaList = nil;
     [self updateFilteredItems];
     [self.delegate networkServerBrowserDidUpdate:self];
 }
