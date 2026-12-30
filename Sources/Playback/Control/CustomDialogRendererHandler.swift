@@ -163,6 +163,7 @@ extension CustomDialogRendererHandler: VLCCustomDialogRendererProtocol {
             alertController.addAction(UIAlertAction(title: cancelTitle, style: .cancel,
                                                     handler: {
                                                         [weak self] action in
+                                                        self?.completionHandler?(.cancel)
                                                         self?.dialogProvider.postAction(3, forDialogReference: reference)
             }))
         }

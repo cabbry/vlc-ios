@@ -16,6 +16,7 @@
 #import "VLCLocalNetworkServiceBrowserUPnP.h"
 #import "VLCAppCoordinator.h"
 #import "VLCHTTPUploaderController.h"
+#import "VLCPlaybackService.h"
 
 @interface VLCLocalNetworkServiceBrowserMediaDiscoverer () <VLCMediaDiscovererDelegate>
 {
@@ -97,11 +98,7 @@ static dispatch_queue_t VLCMediaDiscoveryQueue(void)
         }
 
         self.mediaDiscoverer = discoverer;
-#if MEDIA_DISCOVERY_DEBUG
-        VLCConsoleLogger *consoleLogger = [[VLCConsoleLogger alloc] init];
-        consoleLogger.level = kVLCLogLevelDebug;
-        [discoverer.libraryInstance setLoggers:@[consoleLogger]];
-#endif
+        [VLCPlaybackService updateDebugLoggersOfLibrary:discoverer.libraryInstance];
         [discoverer startDiscoverer];
         discoverer.delegate = self;
     });
