@@ -24,6 +24,8 @@
 #import "VLCAppSceneDelegate.h"
 #import "VLCMLMedia+isWatched.h"
 #import "PodcastBackgroundRefresher.h"
+#import "VLCNetworkServerBrowserVLCMedia+SFTP.h"
+#import "VLCSFTPPrivateKeyStore.h"
 #if (TARGET_OS_IOS || TARGET_OS_WATCH) && !NO_WATCH
 #import <WatchConnectivity/WatchConnectivity.h>
 #endif
@@ -166,6 +168,9 @@
 #endif
 
     [self configureShortCutItemsWithApplication:application];
+
+    [VLCSFTPPrivateKeyStore removeTemporaryKeys];
+    [VLCNetworkServerBrowserVLCMedia registerSFTPLoginInformation];
 
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults setInteger:([defaults integerForKey:kVLCNumberOfLaunches] + 1) forKey:kVLCNumberOfLaunches];

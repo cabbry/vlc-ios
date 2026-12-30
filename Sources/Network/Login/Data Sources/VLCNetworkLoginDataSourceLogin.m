@@ -48,6 +48,27 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
 
 #pragma mark - helper
 
+- (VLCNetworkServerLoginInformationField *)fileFieldAtRow:(NSUInteger)row
+{
+    NSArray <VLCNetworkServerLoginInformationField *> *additionalFields = self.loginInformation.additionalFields;
+    if (row < VLCNetworkServerLoginIndexFieldCount || row - VLCNetworkServerLoginIndexFieldCount >= additionalFields.count) {
+        return nil;
+    }
+    VLCNetworkServerLoginInformationField *field = additionalFields[row - VLCNetworkServerLoginIndexFieldCount];
+    return field.type == VLCNetworkServerLoginInformationFieldTypeFile ? field : nil;
+}
+
+- (BOOL)hasTypedFieldFromAdditionalFieldIndex:(NSUInteger)index
+{
+    NSArray <VLCNetworkServerLoginInformationField *> *additionalFields = self.loginInformation.additionalFields;
+    for (NSUInteger fieldIndex = index; fieldIndex < additionalFields.count; fieldIndex++) {
+        if (additionalFields[fieldIndex].type != VLCNetworkServerLoginInformationFieldTypeFile) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
 - (void)configureButtonCell:(VLCNetworkLoginViewButtonCell *)buttonCell forRow:(NSUInteger)row
 {
     NSString *labelString = nil;
@@ -67,6 +88,7 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
     NSString *valueString = nil;
     UIReturnKeyType returnKeyType = UIReturnKeyNext;
     NSString *textContentType = nil;
+    BOOL isFileField = NO;
 
     switch (row) {
         case VLCNetworkServerLoginIndexServer:
@@ -90,7 +112,7 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
             labelString = NSLocalizedString(@"PASSWORD_LABEL", nil);
             valueString = self.loginInformation.password;
             secureTextEntry = YES;
-            if (self.loginInformation.additionalFields.count == 0) {
+            if (![self hasTypedFieldFromAdditionalFieldIndex:0]) {
                 returnKeyType = UIReturnKeyDone;
             }
             textContentType = UITextContentTypePassword;
@@ -104,11 +126,16 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
             }
             valueString     = field.textValue;
             labelString     = field.localizedLabel;
-            returnKeyType   = additionalFieldRow == additionalFields.count-1 ? UIReturnKeyDone : UIReturnKeyNext;
+            returnKeyType   = [self hasTypedFieldFromAdditionalFieldIndex:additionalFieldRow + 1] ? UIReturnKeyNext : UIReturnKeyDone;
+            if (field.type == VLCNetworkServerLoginInformationFieldTypeFile) {
+                valueString = field.textValue.length > 0 ? field.localizedLabel : nil;
+                isFileField = YES;
+            }
         }
             break;
     }
 
+    fieldCell.accessoryType = isFileField && valueString ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
     fieldCell.placeholderString = labelString;
     UITextField *textField = fieldCell.textField;
     textField.autocorrectionType     = UITextAutocorrectionTypeNo;
@@ -119,6 +146,7 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
     textField.returnKeyType          = returnKeyType;
     textField.tag                    = row;
     textField.textContentType = textContentType;
+    textField.enabled                = !isFileField;
     fieldCell.delegate = self;
 }
 
@@ -143,7 +171,9 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
             NSArray <VLCNetworkServerLoginInformationField *> *additionalFields = self.loginInformation.additionalFields;
             if (additionalFieldRow < additionalFields.count) {
                 VLCNetworkServerLoginInformationField *field = additionalFields[additionalFieldRow];
-                field.textValue = string;
+                if (field.type != VLCNetworkServerLoginInformationFieldTypeFile) {
+                    field.textValue = string;
+                }
             }
         }
             break;
@@ -203,6 +233,10 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
 
 - (NSUInteger)willSelectRow:(NSUInteger)row
 {
+    if ([self fileFieldAtRow:row]) {
+        return row;
+    }
+
     UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:self.sectionIndex]];
     if ([cell isKindOfClass:[VLCNetworkLoginViewFieldCell class]]) {
         [self makeCellFirstResponder:cell];
@@ -213,6 +247,15 @@ typedef NS_ENUM(NSUInteger, VLCNetworkServerLoginIndex) {
 }
 - (void)didSelectRow:(NSUInteger)row
 {
+    VLCNetworkServerLoginInformationField *fileField = [self fileFieldAtRow:row];
+    if (fileField) {
+        [self.tableView deselectRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:self.sectionIndex] animated:YES];
+        if ([self.delegate respondsToSelector:@selector(loginDataSource:didSelectFileField:)]) {
+            [self.delegate loginDataSource:self didSelectFileField:fileField];
+        }
+        return;
+    }
+
     NSUInteger additionalFieldsCount = self.loginInformation.additionalFields.count;
     NSUInteger buttonRowIndex = row-additionalFieldsCount;
     if (buttonRowIndex == VLCNetworkServerLoginIndexSave) {
