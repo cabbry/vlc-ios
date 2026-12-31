@@ -21,11 +21,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (NSArray<VLCNetworkServerLoginInformationField *> *)loginFields;
 
-+ (BOOL)importPrivateKeyAtURL:(NSURL *)privateKeyURL
-                 publicKeyURL:(nullable NSURL *)publicKeyURL
-                    intoLogin:(VLCNetworkServerLoginInformation *)login
-                        error:(NSError **)error;
-+ (void)removeKeyFromLogin:(VLCNetworkServerLoginInformation *)login;
++ (BOOL)importKeysAtURLs:(NSArray<NSURL *> *)urls
+               intoLogin:(VLCNetworkServerLoginInformation *)login
+                   error:(NSError **)error;
++ (nullable NSString *)failureForKeyPairOfLogin:(VLCNetworkServerLoginInformation *)login;
 
 + (nullable NSString *)temporaryPathForKeyOfLogin:(VLCNetworkServerLoginInformation *)login;
 + (void)removeTemporaryKeys;

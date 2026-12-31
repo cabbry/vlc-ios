@@ -213,6 +213,9 @@
         return;
     }
 
+    if (![self hasUsableKeyPairInLogin:login])
+        return;
+
     // TODO: move somewere else?
     // Normalize Plex login
     if ([login.protocolIdentifier isEqualToString:@"plex"]) {
@@ -248,6 +251,9 @@
     if (!self.loginInformation.address || self.loginInformation.address.length == 0)
         return;
 
+    if (![self hasUsableKeyPairInLogin:loginInformation])
+        return;
+
     [self.tableView deselectRowAtIndexPath:self.tableView.indexPathForSelectedRow animated:YES];
 
     if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
@@ -272,8 +278,7 @@
 
 - (void)loginDataSource:(VLCNetworkLoginDataSourceLogin *)dataSource didSelectFileField:(VLCNetworkServerLoginInformationField *)field
 {
-    VLCNetworkServerLoginInformation *login = dataSource.loginInformation;
-    if (![login.protocolIdentifier isEqualToString:VLCNetworkServerProtocolIdentifierSFTP]) {
+    if (![dataSource.loginInformation.protocolIdentifier isEqualToString:VLCNetworkServerProtocolIdentifierSFTP]) {
         return;
     }
 
@@ -291,7 +296,7 @@
     VLCAlertButton *removeButton = [[VLCAlertButton alloc] initWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_REMOVE", nil)
                                                                    style:UIAlertActionStyleDestructive
                                                                   action:^(UIAlertAction *action) {
-        [VLCSFTPPrivateKeyStore removeKeyFromLogin:login];
+        field.textValue = nil;
         [weakSelf.tableView reloadData];
     }];
     VLCAlertButton *cancelButton = [[VLCAlertButton alloc] initWithTitle:NSLocalizedString(@"BUTTON_CANCEL", nil)
@@ -313,6 +318,19 @@
     [self presentViewController:picker animated:YES completion:nil];
 }
 
+- (BOOL)hasUsableKeyPairInLogin:(VLCNetworkServerLoginInformation *)login
+{
+    NSString *failure = [VLCSFTPPrivateKeyStore failureForKeyPairOfLogin:login];
+    if (failure) {
+        [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY", nil)
+                                             errorMessage:failure
+                                           viewController:self];
+        [self.tableView deselectRowAtIndexPath:self.tableView.indexPathForSelectedRow animated:YES];
+        return NO;
+    }
+    return YES;
+}
+
 - (BOOL)protocolSelected
 {
     if (self.protocolDataSource.protocol == VLCServerProtocolUndefined) {
@@ -329,31 +347,10 @@
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 {
-    NSURL *privateKeyURL = nil;
-    NSURL *publicKeyURL = nil;
-    NSUInteger privateKeyCount = 0;
-    NSUInteger publicKeyCount = 0;
-    for (NSURL *url in urls) {
-        if ([url.pathExtension isEqualToString:@"pub"]) {
-            publicKeyURL = url;
-            publicKeyCount++;
-        } else {
-            privateKeyURL = url;
-            privateKeyCount++;
-        }
-    }
-
     NSError *error = nil;
-    BOOL imported = NO;
-    NSString *failureMessage = nil;
-    if (privateKeyCount > 1 || publicKeyCount > 1) {
-        failureMessage = NSLocalizedString(@"SFTP_PRIVATE_KEY_PICK_ONE_PAIR", nil);
-    } else if (privateKeyURL) {
-        imported = [VLCSFTPPrivateKeyStore importPrivateKeyAtURL:privateKeyURL
-                                                    publicKeyURL:publicKeyURL
-                                                       intoLogin:self.loginDataSource.loginInformation
-                                                           error:&error];
-    }
+    BOOL imported = [VLCSFTPPrivateKeyStore importKeysAtURLs:urls
+                                                   intoLogin:self.loginDataSource.loginInformation
+                                                       error:&error];
 
     for (NSURL *url in urls) {
         [[NSFileManager defaultManager] removeItemAtURL:url error:nil];
@@ -361,7 +358,7 @@
 
     if (!imported) {
         [VLCAlertViewController alertViewManagerWithTitle:NSLocalizedString(@"SFTP_PRIVATE_KEY_IMPORT_FAILED", nil)
-                                             errorMessage:failureMessage ?: error.localizedDescription ?: NSLocalizedString(@"SFTP_PRIVATE_KEY_NOT_A_KEY", nil)
+                                             errorMessage:error.localizedDescription
                                            viewController:self];
         return;
     }
