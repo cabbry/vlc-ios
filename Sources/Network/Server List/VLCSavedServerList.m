@@ -34,7 +34,8 @@ NSString *const VLCSavedServerListDidChange = @"VLCSavedServerListDidChange";
 
         NSUbiquitousKeyValueStore *ukvStore = [NSUbiquitousKeyValueStore defaultStore];
         [ukvStore synchronize];
-        NSArray *ukvServerList = [ukvStore arrayForKey:kVLCStoredServerList];
+        NSArray *ukvServerList = [ukvStore arrayForKey:kVLCStoredServerList]
+            ?: [[NSUserDefaults standardUserDefaults] arrayForKey:kVLCStoredServerList];
         if (ukvServerList) {
             [_serverList addObjectsFromArray:ukvServerList];
         }
@@ -99,13 +100,20 @@ NSString *const VLCSavedServerListDidChange = @"VLCSavedServerListDidChange";
         return;
     }
 
+    NSArray *ukvServerList = [[NSUbiquitousKeyValueStore defaultStore] arrayForKey:kVLCStoredServerList];
+    if (!ukvServerList) {
+        return;
+    }
+
     /* TODO: don't blindly trust that the Cloud knows best */
-    _serverList = [NSMutableArray arrayWithArray:[[NSUbiquitousKeyValueStore defaultStore] arrayForKey:kVLCStoredServerList]];
+    _serverList = [NSMutableArray arrayWithArray:ukvServerList];
     [self postChangeNotification];
 }
 
 - (void)storeServerList
 {
+    [[NSUserDefaults standardUserDefaults] setObject:[_serverList copy] forKey:kVLCStoredServerList];
+
     NSUbiquitousKeyValueStore *ukvStore = [NSUbiquitousKeyValueStore defaultStore];
     [ukvStore setArray:_serverList forKey:kVLCStoredServerList];
     [ukvStore synchronize];
