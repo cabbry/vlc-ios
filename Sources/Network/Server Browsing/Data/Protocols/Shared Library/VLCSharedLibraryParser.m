@@ -80,7 +80,7 @@ NSString *const VLCSharedLibraryParserDeterminedNetserviceAsVLCInstance = @"VLCS
 
     if (![xmlparser parse]) {
         APLog(@"VLC Library parsing failed for %@ with error %@", url, xmlparser.parserError);
-        return [NSArray array];
+        return nil;
     }
 
     return [_containerInfo copy];
