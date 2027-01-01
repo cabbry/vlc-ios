@@ -20,10 +20,12 @@ NS_ASSUME_NONNULL_BEGIN
 extern NSString *const VLCNetworkServerProtocolIdentifierSFTP;
 
 @interface VLCNetworkServerBrowserVLCMedia (SFTP)
++ (void)registerSFTPLoginInformation;
 + (instancetype)SFTPNetworkServerBrowserWithLogin:(VLCNetworkServerLoginInformation *)login;
 + (instancetype)SFTPNetworkServerBrowserWithURL:(NSURL *)url
                                        username:(nullable NSString *)username
-                                       password:(nullable NSString *)password;
+                                       password:(nullable NSString *)password
+                                 privateKeyPath:(nullable NSString *)privateKeyPath;
 
 @end
 
