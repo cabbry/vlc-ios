@@ -17,7 +17,12 @@ import Foundation
 class FavoriteListViewController: VLCRemoteBrowsingCollectionViewController {
 
     let favoriteService: VLCFavoriteService = VLCAppCoordinator.sharedInstance().favoriteService
-    private lazy var folderImage = VLCRemoteBrowsingTVCell.thumbnailImage(forSymbol: "folder")
+    private lazy var folderImage: UIImage? = {
+        guard let layout = collectionViewLayout as? UICollectionViewFlowLayout else {
+            return nil
+        }
+        return UIImage.paddedImage(forSymbol: "folder", of: layout.itemSize)
+    }()
 
     // For delete operations
     private var currentlyFocusedIndexPath: IndexPath?

@@ -54,6 +54,8 @@
 {
     [super viewDidLoad];
 
+    self.browsingController.cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
+
     self.nothingFoundLabel.text = NSLocalizedString(@"EMPTY_FOLDER", nil);
     [self.nothingFoundLabel sizeToFit];
     self.nothingFoundLabel.hidden = YES;

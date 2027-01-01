@@ -71,7 +71,8 @@
 #define kVLCSettingSaveHTTPUploadServerStatus @"isHTTPServerOn"
 #define kVLCAutomaticallyPlayNextItem @"AutomaticallyPlayNextItem"
 #define kVLCPlayerUIShouldHide @"PlayerUIShouldHide"
-#define KVLCContinuePlaybackWhereLeftOff @"continuemediaPlayback"
+#define kVLCSettingContinuePlayback @"ContinuePlayback"
+#define kVLCSettingContinueAudioPlayback @"ContinueAudioPlayback"
 #define kVLCSettingShowThumbnails @"ShowThumbnails"
 #define kVLCSettingShowThumbnailsDefaultValue @YES
 #define kVLCSettingShowArtworks @"ShowArtworks"

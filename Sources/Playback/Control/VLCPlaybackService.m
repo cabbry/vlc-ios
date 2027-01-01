@@ -2436,12 +2436,6 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
             continuePlayback = [[[NSUserDefaults standardUserDefaults] objectForKey:kVLCSettingContinuePlayback] integerValue];
         }
 
-#if TARGET_OS_TV
-        if (libraryMedia.nbSubscriptions == 0) {
-            continuePlayback = [[NSUserDefaults standardUserDefaults] boolForKey:KVLCContinuePlaybackWhereLeftOff] ? 1 : -1;
-        }
-#endif
-
         #if TARGET_OS_IOS
         if (continuePlayback == 0 && [self _carPlayIsConnected]) {
             continuePlayback = 1;
@@ -2451,7 +2445,7 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
         if (continuePlayback == 1) {
             [self _restorePlaybackPosition:lastPosition];
         } else if (continuePlayback == 0) {
-            #if TARGET_OS_IOS
+            #if TARGET_OS_IOS || TARGET_OS_TV
             UIAlertController *alertController = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"CONTINUE_PLAYBACK", nil) message:[NSString stringWithFormat:NSLocalizedString(@"CONTINUE_PLAYBACK_LONG", nil), libraryMedia.title] preferredStyle:UIAlertControllerStyleAlert];
 
             UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"BUTTON_CANCEL", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction * _Nonnull action) {
@@ -2465,9 +2459,21 @@ static const NSInteger kVLCPreampLevelMinimum = -12;
             [alertController addAction:cancelAction];
             [alertController addAction:continueAction];
 
-            [[UIApplication sharedApplication].topViewController presentViewController:alertController
-                                                                              animated:YES
-                                                                            completion:nil];
+            UIViewController *topViewController = [UIApplication sharedApplication].topViewController;
+            void (^presentAlert)(void) = ^{
+                [topViewController presentViewController:alertController animated:YES completion:nil];
+            };
+            #if TARGET_OS_TV
+            // unlike on iOS, the player is already being presented when the media opens
+            id<UIViewControllerTransitionCoordinator> transitionCoordinator = topViewController.transitionCoordinator;
+            if (transitionCoordinator) {
+                [transitionCoordinator animateAlongsideTransition:nil completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+                    presentAlert();
+                }];
+                return;
+            }
+            #endif
+            presentAlert();
             #elif TARGET_OS_WATCH
             [_swiftUIDialogProvider showContinuePlaybackDialogWithMediaTitle:libraryMedia.title completion:^(BOOL shouldContinue) {
                 if (shouldContinue) {

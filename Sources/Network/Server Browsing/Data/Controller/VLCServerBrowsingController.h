@@ -41,6 +41,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, nullable) UIImage *folderImage;
 @property (nonatomic, nullable) UIImage *genericFileImage;
 @property (nonatomic, nullable) UIImage *streamImage;
+/// the size of the cells, set by the view controller, to draw the folder and stream images for
+@property (nonatomic) CGSize cellSize;
 
 @property (nonatomic, readonly) id<VLCNetworkServerBrowser> serverBrowser;
 @property (nonatomic, weak, nullable, readonly) UIViewController *viewController;

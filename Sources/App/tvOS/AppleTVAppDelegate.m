@@ -44,6 +44,8 @@
 
     NSDictionary *appDefaults = @{kVLCSettingAppTheme : @(kVLCSettingAppThemeSystem),
                                   kVLCSettingContinueAudioInBackgroundKey : @(YES),
+                                  kVLCSettingContinuePlayback : @(1),
+                                  kVLCSettingContinueAudioPlayback : @(1),
                                   kVLCSettingStretchAudio : @(YES),
                                   kVLCSettingDefaultPreampLevel : @(0),
                                   kVLCSettingTextEncoding : kVLCSettingTextEncodingDefaultValue,
@@ -72,7 +74,6 @@
                                   kVLCSettingShowArtworks : kVLCSettingShowArtworksDefaultValue,
                                   kVLCSettingPlaybackHistory : kVLCSettingPlaybackHistoryDefaultValue,
                                   kVLCSettingShowTransferStatusBanner : kVLCSettingShowTransferStatusBannerDefaultValue,
-                                  KVLCContinuePlaybackWhereLeftOff : @(YES),
                                   kVLCPlayerShouldRememberState: @(YES),
                                   kVLCPlayerUIShouldHide : @(NO),
                                   kVLCForceSMBV1 : @(NO),

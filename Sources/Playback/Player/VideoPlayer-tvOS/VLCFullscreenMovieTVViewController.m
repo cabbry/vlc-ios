@@ -1097,7 +1097,8 @@ typedef NS_ENUM(NSInteger, VLCPlayerScanState)
 - (void)playbackDidStop
 {
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self dismissViewControllerAnimated:YES completion:nil];
+        // dismisses what the player presents as well, like the question to continue playback
+        [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
     });
 }
 

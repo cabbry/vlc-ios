@@ -17,9 +17,9 @@
 #import "VLC-Swift.h"
 
 #import "VLCPlaybackService.h"
+#import "UIImage+PaddedImage.h"
 
 #if TARGET_OS_TV
-#import "VLCRemoteBrowsingTVCell.h"
 #import "VLCFullscreenMovieTVViewController.h"
 #import "VLCAppCoordinator.h"
 #import "VLCMLMedia+isWatched.h"
@@ -70,6 +70,13 @@
     return _byteCountFormatter;
 }
 
+- (void)setCellSize:(CGSize)cellSize
+{
+    _cellSize = cellSize;
+    _folderImage = nil;
+    _streamImage = nil;
+}
+
 - (UIImage *)genericFileImage
 {
     if (!_genericFileImage)
@@ -81,11 +88,7 @@
 - (UIImage *)folderImage
 {
     if (!_folderImage)
-#if TARGET_OS_TV
-        _folderImage = [VLCRemoteBrowsingTVCell thumbnailImageForSymbol:@"folder"];
-#else
-        _folderImage = [UIImage systemImageNamed:@"folder"];
-#endif
+        _folderImage = [UIImage paddedImageForSymbol:@"folder" ofSize:_cellSize];
 
     return _folderImage;
 }
@@ -93,11 +96,7 @@
 - (UIImage *)streamImage
 {
     if (!_streamImage) {
-#if TARGET_OS_TV
-        _streamImage = [VLCRemoteBrowsingTVCell thumbnailImageForSymbol:@"antenna.radiowaves.left.and.right"];
-#else
-        _streamImage = [UIImage systemImageNamed:@"antenna.radiowaves.left.and.right"];
-#endif
+        _streamImage = [UIImage paddedImageForSymbol:@"antenna.radiowaves.left.and.right" ofSize:_cellSize];
     }
 
     return _streamImage;
@@ -165,9 +164,11 @@
 #if TARGET_OS_TV
 - (void)configureProgressOfCell:(id<VLCRemoteBrowsingCell>)cell withMedia:(VLCMLMedia *)media
 {
-    BOOL continuePlayback = [[NSUserDefaults standardUserDefaults] boolForKey:KVLCContinuePlaybackWhereLeftOff];
-    // the media that _recoverLastPlaybackState of VLCPlaybackService resumes on tvOS
-    BOOL resumable = media.nbSubscriptions > 0 || (continuePlayback && (media.type != VLCMLMediaTypeAudio || [media isPodcast]));
+    BOOL isAudio = media.type == VLCMLMediaTypeAudio;
+    NSString *settingKey = isAudio ? kVLCSettingContinueAudioPlayback : kVLCSettingContinuePlayback;
+    BOOL continuePlayback = [[NSUserDefaults standardUserDefaults] integerForKey:settingKey] > 0;
+    // the media that _recoverLastPlaybackState of VLCPlaybackService resumes
+    BOOL resumable = media.nbSubscriptions > 0 || (continuePlayback && (!isAudio || [media isPodcast]));
     cell.mediaProgress = media.progress;
     cell.progressViewHidden = !resumable || media.progress <= 0. || [media isWatched];
 }
