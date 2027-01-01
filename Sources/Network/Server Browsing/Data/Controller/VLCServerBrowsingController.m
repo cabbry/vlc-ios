@@ -17,6 +17,7 @@
 #import "VLC-Swift.h"
 
 #import "VLCPlaybackService.h"
+#import "UIImage+PaddedImage.h"
 
 #if TARGET_OS_TV
 #import "VLCFullscreenMovieTVViewController.h"
@@ -66,6 +67,13 @@
     return _byteCountFormatter;
 }
 
+- (void)setCellSize:(CGSize)cellSize
+{
+    _cellSize = cellSize;
+    _folderImage = nil;
+    _streamImage = nil;
+}
+
 - (UIImage *)genericFileImage
 {
     if (!_genericFileImage)
@@ -77,7 +85,7 @@
 - (UIImage *)folderImage
 {
     if (!_folderImage)
-        _folderImage = [UIImage systemImageNamed:@"folder"];
+        _folderImage = [UIImage paddedImageForSymbol:@"folder" ofSize:_cellSize];
 
     return _folderImage;
 }
@@ -85,7 +93,7 @@
 - (UIImage *)streamImage
 {
     if (!_streamImage) {
-        _streamImage = [UIImage systemImageNamed:@"antenna.radiowaves.left.and.right"];
+        _streamImage = [UIImage paddedImageForSymbol:@"antenna.radiowaves.left.and.right" ofSize:_cellSize];
     }
 
     return _streamImage;

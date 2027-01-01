@@ -68,6 +68,10 @@
     [_refreshControl addTarget:self action:@selector(handleRefresh) forControlEvents:UIControlEventValueChanged];
     self.tableView.refreshControl = _refreshControl;
 
+    // the thumbnail is a square that fits the height of the row
+    CGFloat rowHeight = self.tableView.rowHeight;
+    self.browsingController.cellSize = CGSizeMake(rowHeight, rowHeight);
+
     self.tableView.backgroundColor = PresentationTheme.current.colors.background;
     NSNotificationCenter *notificationCenter = [NSNotificationCenter defaultCenter];
     [notificationCenter addObserver:self selector:@selector(themeDidChange) name:kVLCThemeDidChangeNotification object:nil];
