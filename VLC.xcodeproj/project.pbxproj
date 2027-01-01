@@ -1371,6 +1371,8 @@
 		7DD32363300143D300C9A583 /* VLCCarPlayLibraryController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD32361300143D300C9A583 /* VLCCarPlayLibraryController.m */; };
 		7DD3236630014BF300C9A583 /* UIImage+PaddedImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD3236530014BF300C9A583 /* UIImage+PaddedImage.m */; };
 		7DD3236730014BF300C9A583 /* UIImage+PaddedImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD3236530014BF300C9A583 /* UIImage+PaddedImage.m */; };
+		7DD3236830014BF300C9A583 /* UIImage+PaddedImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD3236530014BF300C9A583 /* UIImage+PaddedImage.m */; };
+		7DD3236930014BF300C9A583 /* UIImage+PaddedImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD3236530014BF300C9A583 /* UIImage+PaddedImage.m */; };
 		7DD57AEE3029F286001D54CF /* VLCArtworkCacher.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD57AED3029F286001D54CF /* VLCArtworkCacher.m */; };
 		7DD57AEF3029F286001D54CF /* VLCArtworkCacher.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD57AED3029F286001D54CF /* VLCArtworkCacher.m */; };
 		7DD57AF03029F286001D54CF /* VLCArtworkCacher.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD57AED3029F286001D54CF /* VLCArtworkCacher.m */; };
@@ -6166,6 +6168,7 @@
 				7D1E8F58300FA4260014A118 /* VLCServiceBrowserRadio.m in Sources */,
 				2227B4E32A8BD2CD00D2BE26 /* PlaylistMediaViewController.m in Sources */,
 				DD3EAC0A1BE2192A003668DA /* VLCServerBrowsingController.m in Sources */,
+				7DD3236830014BF300C9A583 /* UIImage+PaddedImage.m in Sources */,
 				D9B36AF62AF4020000A10C99 /* AspectRatio.swift in Sources */,
 				DD3EFF341BDEBCE500B68579 /* VLCLocalNetworkServiceBrowserMediaDiscoverer.m in Sources */,
 				DD3EFF421BDEBCE500B68579 /* VLCNetworkServerBrowserSharedLibrary.m in Sources */,
@@ -6410,6 +6413,7 @@
 				7DC382AF301F8DF400B7FA58 /* UITextField+VLCKeyboardDismissal.m in Sources */,
 				7D50C6812BBD20DF00B9F1A0 /* TabBarCoordinator.swift in Sources */,
 				7D50C6822BBD20DF00B9F1A0 /* VLCServerBrowsingController.m in Sources */,
+				7DD3236930014BF300C9A583 /* UIImage+PaddedImage.m in Sources */,
 				7D50F92830112C9800005A38 /* VLCRadioFavoriteMenu.m in Sources */,
 				7DC27EB33056BCEA00D33BEE /* VideoFiltersControlsView.swift in Sources */,
 				7D50C6832BBD20DF00B9F1A0 /* PlaybackServiceAdjustFilter.swift in Sources */,
