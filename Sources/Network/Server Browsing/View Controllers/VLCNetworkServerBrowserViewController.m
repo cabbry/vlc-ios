@@ -109,6 +109,7 @@
 
 - (void)networkServerBrowserEndParsing:(id<VLCNetworkServerBrowser>)networkBrowser
 {
+    [self updateUI];
     [self stopActivityIndicator];
     [self removePlayAllActionIfNeeded];
 }
