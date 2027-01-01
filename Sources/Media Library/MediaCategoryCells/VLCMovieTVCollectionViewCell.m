@@ -207,7 +207,7 @@ static const CGFloat kThumbnailAspectRatio = 9.0 / 16.0;
     _descriptionLabel.text = [media mediaDuration];
     [_thumbnailView setImage:[media thumbnailImage] placeholderName:[media placeholderName]];
 
-    BOOL continuePlayback = [[NSUserDefaults standardUserDefaults] boolForKey:KVLCContinuePlaybackWhereLeftOff];
+    BOOL continuePlayback = [[NSUserDefaults standardUserDefaults] integerForKey:kVLCSettingContinuePlayback] > 0;
     if (continuePlayback && media.progress > 0) {
         _progressView.hidden = NO;
         _progressView.progress = media.progress;
